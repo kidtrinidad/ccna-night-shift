@@ -1,0 +1,136 @@
+<h1>How networks are built</h1>
+<p class="lead">Before you configure anything, you need a clear picture of what a network is made of, what each box does, and why it is there. This lesson rebuilds that picture from the ground up. It goes further than the NetAcad intro so the later units have something solid to stand on.</p>
+
+<h2>What a network actually is</h2>
+<p>A network is two or more devices that can exchange data, plus the rules they follow to do it. That definition sounds too simple, but it holds the three things every network needs:</p>
+<ul>
+<li><b>Devices</b> that create, receive or pass along data.</li>
+<li><b>Media</b> that carry the signal between them: copper cable, glass fibre or radio waves.</li>
+<li><b>Protocols</b>: agreed rules for formatting, addressing and timing, so a laptop made by one company can talk to a server made by another.</li>
+</ul>
+<p>Everything in the CCNA hangs off these three ideas. When something breaks, a good technician asks the same questions in roughly that order. Is the device working? Is the medium carrying a signal? Are both ends following the same rules (speed, addressing, VLAN, protocol settings)?</p>
+
+<h2>End devices: where data starts and stops</h2>
+<p>An <b>end device</b>, also called a <b>host</b>, is anything that is the source or the final destination of a message: laptops, phones, printers, IP cameras, servers, smart TVs, point-of-sale terminals. Every host on an IP network needs an address so others can reach it, just like every house needs a street address for mail.</p>
+<p>Hosts play two roles, often at the same time:</p>
+<ul>
+<li>A <b>server</b> runs software that provides something to others: web pages, email, files, DHCP addresses, DNS answers.</li>
+<li>A <b>client</b> runs software that asks for those things: a browser, an email app, a file explorer.</li>
+</ul>
+<p>One computer can be both. Your laptop can be a web client while also sharing a folder with a coworker. In a small office or home this is called a <b>peer-to-peer</b> network: no dedicated servers, every machine shares a little. It is cheap and simple, but it does not scale, nothing is centrally managed, and security is weak. Businesses move to <b>client-server</b> designs where dedicated servers do the serving and can be backed up, secured and monitored.</p>
+
+<div class="tech"><b>On the job:</b> when a user says “the network is down”, find out what they were actually trying to reach. “I can’t get to the file share” and “I can’t get to anything” point to completely different problems: one server, or the user’s own connection.</div>
+
+<h2>Intermediary devices: the ones that move data along</h2>
+<p><b>Intermediary devices</b> sit between hosts and make sure data gets where it is going. They are the main subject of the CCNA. Here is what each one does and, more importantly, what information it uses to make decisions.</p>
+<div class="tbl"><table>
+<tr><th>Device</th><th>Main job</th><th>Decides using</th><th>OSI layer</th></tr>
+<tr><td>Switch</td><td>Connects hosts inside one LAN and delivers frames only to the port that needs them</td><td>MAC addresses</td><td>2</td></tr>
+<tr><td>Router</td><td>Connects different networks and chooses the path to remote networks</td><td>IP addresses and its routing table</td><td>3</td></tr>
+<tr><td>Wireless access point (AP)</td><td>Bridges Wi-Fi clients onto the wired LAN</td><td>MAC addresses (it acts like a switch for radio)</td><td>2</td></tr>
+<tr><td>Wireless LAN controller (WLC)</td><td>Manages many APs centrally: settings, roaming, security</td><td>Policy and AP tunnels</td><td>2–3+</td></tr>
+<tr><td>Firewall</td><td>Allows or blocks traffic by security policy</td><td>Addresses, ports, applications, connection state</td><td>3–7</td></tr>
+<tr><td>Layer 3 switch</td><td>A switch that can also route between VLANs at high speed</td><td>Both MAC and IP</td><td>2 and 3</td></tr>
+</table></div>
+<p>A quick way to remember the difference between a switch and a router: a switch answers “which port is this device on?”, a router answers “which way is that network?”. A home “wireless router” is really four devices in one plastic box: a router, a small switch, an access point and a basic firewall, usually with a DHCP server too.</p>
+
+<figure class="fig">
+<svg viewBox="0 0 640 260" role="img" aria-label="Small office network: PCs and a printer connect to a switch, the switch to a router, the router to the internet. An access point hangs off the switch with a laptop and phone.">
+<rect x="0" y="0" width="640" height="260" fill="#071b22"/>
+<g stroke-width="4" fill="none"><path d="M90 70H250M90 130H250M90 190H250" stroke="#ffd23f"/><path d="M330 130H420" stroke="#3fd0e0"/><path d="M500 130H560" stroke="#ff8fb3"/><path d="M290 110V60" stroke="#ffd23f"/></g>
+<g font-family="IBM Plex Sans" font-size="13" fill="#e9f7f8" text-anchor="middle">
+<rect x="40" y="52" width="50" height="36" rx="4" fill="#2a6475"/><text x="65" y="105">PC1</text>
+<rect x="40" y="112" width="50" height="36" rx="4" fill="#2a6475"/><text x="65" y="165">PC2</text>
+<rect x="40" y="174" width="50" height="34" rx="4" fill="#4a5a62"/><text x="65" y="225">Printer</text>
+<rect x="250" y="112" width="80" height="36" rx="5" fill="#1b8fa0"/><text x="290" y="135" fill="#06222a" font-weight="700">Switch</text>
+<circle cx="290" cy="48" r="14" fill="#7fe0ae"/><text x="290" y="24">Access point</text>
+<path d="M240 30q-10 18 0 36M228 24q-16 24 0 48" stroke="#7fe0ae" stroke-width="2" fill="none"/><text x="200" y="40">Laptop, phone</text>
+<ellipse cx="460" cy="130" rx="40" ry="16" fill="#1b8fa0"/><text x="460" y="135" fill="#06222a" font-weight="700">Router</text>
+<path d="M560 150c-20 0-22-30 0-30 2-18 34-20 40-6 14-6 34 4 30 20 16 4 12 18-4 16z" fill="#2a6475"/><text x="590" y="142">Internet</text>
+<text x="170" y="250" fill="#9cc3c9">LAN: one site, one owner</text><text x="545" y="250" fill="#9cc3c9">WAN / ISP</text>
+</g></svg>
+<figcaption>A typical small office. Everything left of the router is the LAN; the router is the boundary to the WAN and the internet. Yellow lines are copper Ethernet, the pink one is the ISP link.</figcaption>
+</figure>
+
+<div class="kc" data-a="1"><p>A PC in one building needs to reach a server in a different IP network across town. Which device makes the decision about where to send the packet next?</p><ol><li>The switch the PC is plugged into</li><li>A router, using the destination IP address</li><li>The access point</li><li>The PC’s network card</li></ol><p class="why">Reaching another network is a Layer 3 decision, which is a router’s job. The switch only moves the frame to the router inside the local network.</p></div>
+
+<h2>Network media: copper, fibre and air</h2>
+<p>The medium is the physical path the signal travels. Each has trade-offs you will be expected to know, and that you will genuinely use when planning a job.</p>
+<ul>
+<li><b>Copper (twisted pair, UTP)</b> carries electrical pulses. It is cheap, easy to terminate and powers devices with PoE. The limit is 100 metres per run, and it is affected by electrical interference.</li>
+<li><b>Fibre optic</b> carries pulses of light through glass. It is immune to electrical interference, much harder to tap, and runs from hundreds of metres to many kilometres. It costs more and needs care when handled.</li>
+<li><b>Wireless</b> uses radio waves. It is mobile and convenient, but the air is shared, it can be overheard, and walls, distance and other networks reduce performance.</li>
+</ul>
+<p>You will go deep on cables, connectors and Ethernet standards in Unit 1. For now, remember the rule of thumb: copper inside a room or floor, fibre between closets, floors and buildings, wireless for people who move.</p>
+
+<h2>Network types by size and ownership</h2>
+<p>The terms below come up constantly, on the exam and at work.</p>
+<ul>
+<li><b>LAN (local area network)</b>: one location, usually one organization owns and runs it. High speed, low cost per port. Your home network is a LAN.</li>
+<li><b>WAN (wide area network)</b>: connects LANs over long distances, typically using a service provider’s network. Slower and more expensive per megabit than a LAN.</li>
+<li><b>WLAN</b>: a wireless LAN.</li>
+<li><b>The internet</b>: a worldwide network of networks run by thousands of providers that agree to exchange traffic.</li>
+<li><b>Intranet</b>: private resources only staff can reach. <b>Extranet</b>: a controlled slice offered to outside partners, like a supplier portal.</li>
+</ul>
+<p>Homes and small offices reach the internet over cable, DSL, fibre to the premises, cellular or satellite. Businesses add dedicated options: business fibre, Metro Ethernet, leased lines and SD-WAN over several internet links. In Unit 1 you will see how WAN choices shape a design.</p>
+
+<div class="kc" data-a="2"><p>A company lets its parts suppliers log in to check order status, but suppliers cannot see anything else internal. What is that?</p><ol><li>An intranet</li><li>A LAN</li><li>An extranet</li><li>A peer-to-peer network</li></ol><p class="why">An extranet gives outside parties controlled access to a limited set of internal resources. An intranet is for employees only.</p></div>
+
+<h2>Reading topology diagrams</h2>
+<p>Network people communicate in diagrams. There are two kinds and you need both:</p>
+<ul>
+<li>A <b>physical topology</b> shows where things really are: which closet, which rack, which port, which cable run. You use it to send someone to plug something in.</li>
+<li>A <b>logical topology</b> shows how data flows and how addressing is laid out: subnets, VLANs, routing, which device is the gateway. You use it to troubleshoot and plan.</li>
+</ul>
+<p>Cisco uses standard icons: a router is a round “hockey puck” with arrows, a switch is a rectangle with arrows, a firewall looks like a brick wall, and a cloud means “a network we don’t control or don’t need to detail”. Exam questions often give you a diagram and some <code>show</code> output and ask what is wrong. Get into the habit of labelling every link with its interface names and addresses when you draw.</p>
+
+<h2>What makes a network good</h2>
+<p>Four qualities show up again and again, in the exam and in real design meetings:</p>
+<ol>
+<li><b>Fault tolerance</b>: if one link or device fails, traffic keeps flowing another way. That means redundant links, paired devices and protocols that reroute. In Units 2 and 3 you will meet spanning tree, EtherChannel, OSPF and first-hop redundancy, which all exist for this.</li>
+<li><b>Scalability</b>: you can add users, sites and services without a redesign. A sensible addressing plan (Unit 1) and hierarchical design make this possible.</li>
+<li><b>Quality of service (QoS)</b>: when links are busy, voice and video get priority over a large download, because a late voice packet is useless. Covered in Unit 4.</li>
+<li><b>Security</b>: keep data confidential, unaltered and available (the CIA triad), and control who can reach what. Covered across the whole course, especially Unit 4.</li>
+</ol>
+
+<div class="kc" data-a="0"><p>An office adds a second internet connection and a second router so staff stay online if one fails. Which quality is this improving?</p><ol><li>Fault tolerance</li><li>Scalability</li><li>Quality of service</li><li>Peer-to-peer sharing</li></ol><p class="why">Redundant paths and devices that keep the service running after a failure are fault tolerance.</p></div>
+
+<h2>Trends you will be asked about</h2>
+<p>A few changes in how networks are used affect design choices:</p>
+<ul>
+<li><b>BYOD (bring your own device)</b>: staff use personal phones and laptops, so the network must identify and limit devices it does not own.</li>
+<li><b>Cloud services</b>: email, files and apps now often live in a provider’s data centre, so internet links matter more than ever.</li>
+<li><b>Video and collaboration</b>: real-time traffic that needs QoS.</li>
+<li><b>IoT</b>: cameras, sensors and building systems by the hundred, each needing an address and a safe place in the network.</li>
+<li><b>Automation and AI-assisted operations</b>: networks are increasingly configured by code and monitored by tools that learn what “normal” looks like. That is Unit 5 and a new focus of the v2.0 exam.</li>
+</ul>
+
+<h2>Packet Tracer refresher</h2>
+<p>Cisco Packet Tracer is a free simulator from NetAcad that runs real-looking IOS on virtual routers, switches and PCs. You will use it for the PC labs in this course. Quick reminders:</p>
+<ul>
+<li>The device toolbar is bottom left: pick a category (network devices, end devices, connections), then drag a device onto the workspace.</li>
+<li>Connections: the lightning bolt picks a cable type automatically. To learn, pick cables yourself: <b>copper straight-through</b> for unlike devices (PC to switch, switch to router), <b>copper cross-over</b> for like devices on old gear, <b>console</b> for the rollover cable to a device’s console port.</li>
+<li>Click a device: the <b>Config</b> tab gives you forms, the <b>CLI</b> tab gives you the real command line (use this one; the exam is CLI), and on PCs the <b>Desktop</b> tab has IP settings, a command prompt and a terminal.</li>
+<li>Link lights: green triangles mean up, orange means coming up (switch ports take about 30 seconds while spanning tree checks for loops), red means down.</li>
+<li><b>Realtime</b> mode runs the network normally. <b>Simulation</b> mode (bottom right) lets you step packets one hop at a time and open each one to see every layer’s header. It is the best learning tool in the program.</li>
+<li>Save often. A <code>.pkt</code> file holds the whole topology and every device’s configuration.</li>
+</ul>
+
+<section class="pt"><h3>Packet Tracer lab 0.1: build and watch a small office</h3>
+<p><b>Goal:</b> build the office from the diagram above and watch a ping travel in Simulation mode.</p>
+<ol>
+<li>Add a <b>2960</b> switch, a <b>4331</b> router (or 1941/2911), two PCs, a printer and a server.</li>
+<li>Cable PC0, PC1, the printer and the server to switch ports Fa0/1 to Fa0/4 with copper straight-through. Cable switch G0/1 to router G0/0/0.</li>
+<li>Router CLI: <code>enable</code>, <code>configure terminal</code>, <code>interface g0/0/0</code>, <code>ip address 192.168.1.1 255.255.255.0</code>, <code>no shutdown</code>, <code>end</code>.</li>
+<li>Give static addresses on each device’s Desktop → IP Configuration: PC0 192.168.1.10, PC1 .11, printer .20, server .30, all with mask 255.255.255.0 and gateway 192.168.1.1.</li>
+<li>Wait for all link lights to turn green. From PC0’s Command Prompt, <code>ping 192.168.1.30</code>.</li>
+<li>Switch to <b>Simulation</b>, set the event filter to ICMP and ARP only, ping again from PC0 and press <b>Capture/Forward</b> repeatedly.</li>
+</ol>
+<p><b>Answer these from what you see:</b> What happens before the first ICMP packet leaves PC0? Which devices receive the ARP request? Which receive the ICMP echo? Why does the first ping in Realtime sometimes lose one reply?</p>
+<details><summary>Check your answers</summary>
+<p>PC0 first sends an <b>ARP request</b> to find the server’s MAC address, because it only knows the IP. The switch <b>floods</b> that broadcast out every other port, so every host and the router receive it. Only the server replies. After that the switch knows where both MACs live, so the ICMP echo and reply go only between PC0’s and the server’s ports. The first ping can time out while ARP completes, which is why you often see <code>.!!!!</code> on real routers too.</p></details>
+</section>
+
+<div class="kc" data-a="3"><p>In Packet Tracer, a new switch port shows an orange light for about 30 seconds before turning green. What is most likely happening?</p><ol><li>The cable is the wrong type</li><li>The port is shut down</li><li>The PC has no IP address</li><li>Spanning tree is checking the port for loops before forwarding</li></ol><p class="why">Classic spanning tree moves a new port through listening and learning states before forwarding. You will learn how to skip this on PC ports (PortFast) in Unit 2.</p></div>
+
+<div class="key"><b>Key takeaways.</b> Hosts create and consume data; switches move frames inside a LAN using MAC addresses; routers move packets between networks using IP addresses. Media is copper, fibre or air, each with distance and interference trade-offs. LAN, WAN, intranet and extranet describe scope and ownership. Good networks are fault tolerant, scalable, prioritize real-time traffic and are secure.</div>

@@ -1,0 +1,115 @@
+<h1>IPv6 addressing</h1>
+<p class="lead">Every phone carrier and cloud provider already runs IPv6, and more enterprise networks turn it on every year. This lesson covers how IPv6 addresses are written and shortened, the address types and what each is for, how hosts get addresses without anyone configuring them, and how to set it up on a Cisco router.</p>
+
+<h2>Why IPv6 exists</h2>
+<p>IPv4’s 4.3 billion addresses ran out at the regional registries between 2011 and 2015. NAT stretched them, but NAT breaks the original end-to-end design of the internet, complicates peer-to-peer apps and VPNs, and adds state to every router that performs it. IPv6 fixes the shortage for good with <b>128-bit</b> addresses, about 3.4 × 10<sup>38</sup> of them. It also simplifies things: a fixed 40-byte header that routers process fast, no broadcasts, built-in autoconfiguration, and no fragmentation by routers.</p>
+<p>Most networks run <b>dual stack</b>: IPv4 and IPv6 side by side on the same interfaces. Hosts prefer IPv6 when both work. You will configure exactly that in the lab.</p>
+
+<h2>Writing and shortening addresses</h2>
+<p>128 bits are written as <b>eight groups of four hex digits</b> (hextets), separated by colons. Each hex digit is 4 bits; each group is 16 bits.</p>
+<pre><code>2001:0db8:0000:0000:0a00:0000:0000:0001</code></pre>
+<p>Two rules shorten it, and you must apply them correctly:</p>
+<ol>
+<li><b>Drop leading zeros</b> in any group: <code>0db8</code> → <code>db8</code>, <code>0a00</code> → <code>a00</code>, <code>0000</code> → <code>0</code>. Never drop trailing zeros: <code>a00</code> stays <code>a00</code>, because it means 0a00, not 000a.</li>
+<li><b>Replace one run of consecutive all-zero groups with <code>::</code></b>. Only once per address, or the reader cannot tell how many zeros each one stands for. If there are two runs, compress the longest; if they tie, the first.</li>
+</ol>
+<p>So the example becomes <code>2001:db8::a00:0:0:1</code>. It cannot become <code>2001:db8::a00::1</code> (two <code>::</code> is invalid). Use the shortener to check any address:</p>
+<div data-demo="v6"></div>
+
+<div class="kc" data-a="3"><p>What is the shortest valid form of <code>fe80:0000:0000:0000:0202:b3ff:fe1e:8329</code>?</p><ol><li><code>fe80::202:b3ff:fe1e:8329::</code></li><li><code>fe8::202:b3ff:fe1e:8329</code></li><li><code>fe80:0:0:0:202:b3ff:fe1e:8329</code></li><li><code>fe80::202:b3ff:fe1e:8329</code></li></ol><p class="why">Drop the leading zero in 0202 and replace the three zero groups with ::. Removing the trailing zero of fe80 would change the value.</p></div>
+
+<h2>Prefixes</h2>
+<p>IPv6 uses prefix notation only, no dotted masks. The usual sizes:</p>
+<ul>
+<li><b>/64</b>: one LAN or VLAN. The first 64 bits are the network, the last 64 the <b>interface ID</b>. Always use /64 on LANs; SLAAC requires it.</li>
+<li><b>/48</b> or <b>/56</b>: what a site typically receives from its provider. A /48 holds 65,536 /64 subnets, so you never subnet hosts more tightly than /64.</li>
+<li><b>/127</b>: sometimes used on point-to-point router links.</li>
+<li><b>/128</b>: one address, for loopbacks.</li>
+</ul>
+<p>A global unicast address has three parts. With a /48 from the provider:</p>
+<div class="layer" style="margin:12px 0"><span style="background:#ffd23f;color:#2a2200">Global routing prefix: 48 bits (2001:db8:acad)</span><span style="background:#ff8fb3;color:#06222a">Subnet ID: 16 bits (0001)</span><span style="background:#3fd0e0;color:#06222a">Interface ID: 64 bits (::10)</span></div>
+<p>Subnetting IPv6 is much easier than IPv4: you just count up in the subnet ID group. 2001:db8:acad:1::/64 for VLAN 1, 2001:db8:acad:2::/64 for VLAN 2, and so on. Many teams match the subnet ID to the VLAN number, which makes addresses self-describing.</p>
+
+<h2>Address types</h2>
+<div class="tbl"><table>
+<tr><th>Type</th><th>Prefix</th><th>What it is for</th></tr>
+<tr><td>Global unicast (GUA)</td><td>2000::/3 (starts with 2 or 3)</td><td>Public, routable on the internet. The equivalent of a public IPv4 address.</td></tr>
+<tr><td>Link-local (LLA)</td><td>FE80::/10</td><td>Automatic on every IPv6 interface. Only valid on that link, never routed. Used by NDP and as the next hop by routing protocols.</td></tr>
+<tr><td>Unique local (ULA)</td><td>FC00::/7 (in practice FD00::/8)</td><td>Private addressing, similar in spirit to RFC 1918. Not routed on the internet.</td></tr>
+<tr><td>Multicast</td><td>FF00::/8</td><td>One to many. Replaces broadcast entirely.</td></tr>
+<tr><td>Loopback</td><td>::1/128</td><td>The device itself, like 127.0.0.1.</td></tr>
+<tr><td>Unspecified</td><td>::/128</td><td>“No address yet”, used as a source while a host is starting up.</td></tr>
+<tr><td>Anycast</td><td>Any unicast address</td><td>The same address on several devices; traffic goes to the nearest. Used for DNS root servers and CDNs.</td></tr>
+</table></div>
+<p>Multicast addresses to know: <b>FF02::1</b> all nodes on the link, <b>FF02::2</b> all routers on the link, <b>FF02::5</b> and <b>FF02::6</b> OSPFv3 routers, <b>FF02::1:2</b> DHCPv6 servers and relays, and <b>FF02::1:FF00:0/104</b> solicited-node multicast, built from the last 24 bits of each unicast address and used to find neighbours efficiently.</p>
+<p>The key mental shift: an IPv6 interface normally has <b>several addresses at once</b>, at least a link-local and usually one or more global addresses. That is normal, not a misconfiguration.</p>
+
+<div class="kc" data-a="0"><p>An interface shows the address <code>FE80::1</code>. Which statement is true?</p><ol><li>It is a link-local address, valid only on that link, and routers never forward packets sourced from it to other links</li><li>It is a public address reachable from the internet</li><li>It is a multicast address</li><li>It means IPv6 is broken on that interface</li></ol><p class="why">FE80::/10 is link-local. Every IPv6 interface has one, and it stays on the local link.</p></div>
+
+<h2>Interface IDs: three ways to make the host part</h2>
+<ol>
+<li><b>Manual</b>: you type it, such as <code>::1</code> for a gateway. Best for routers and servers, so the address is easy to remember.</li>
+<li><b>EUI-64</b>: built from the 48-bit MAC address. Split the MAC in half, insert <code>FFFE</code> in the middle, and flip the 7th bit of the first byte (the universal/local bit). It is predictable, which is handy on routers, but it exposes the hardware address, so hosts usually avoid it.</li>
+<li><b>Random</b>: modern Windows, macOS, iOS and Android generate random interface IDs (privacy extensions) and change them over time, so a device cannot be tracked across networks by its address.</li>
+</ol>
+<p>Try MACs in the EUI-64 builder above. Work one out by hand too, because the exam asks. Example: MAC <code>0050.56a1.2b3c</code>. Split: 0050 56 | a1 2b3c. Insert FFFE: 005056fffea12b3c. First byte 00 = 0000 0000; flipping bit 7 gives 0000 0010 = 02. Interface ID: <code>0250:56ff:fea1:2b3c</code>.</p>
+
+<div class="kc" data-a="1"><p>Using EUI-64, what interface ID comes from MAC <code>00:1b:44:11:3a:b7</code>?</p><ol><li>001b:44ff:fe11:3ab7</li><li>021b:44ff:fe11:3ab7</li><li>021b:44fe:ff11:3ab7</li><li>001b:4411:fffe:3ab7</li></ol><p class="why">Insert FFFE between 1b44 and 113ab7, then flip bit 7 of the first byte: 00 becomes 02.</p></div>
+
+<h2>How hosts get addresses</h2>
+<p>IPv6 hosts learn about their network from routers using <b>Neighbor Discovery Protocol (NDP)</b>, which runs over ICMPv6. Five messages do the work:</p>
+<div class="tbl"><table>
+<tr><th>Message</th><th>From → to</th><th>Purpose</th></tr>
+<tr><td>Router Solicitation (RS)</td><td>Host → FF02::2</td><td>“Any routers here?”, sent at startup</td></tr>
+<tr><td>Router Advertisement (RA)</td><td>Router → FF02::1</td><td>Prefix, default gateway (the router’s link-local) and flags telling hosts how to get addresses. Sent periodically and in reply to RS.</td></tr>
+<tr><td>Neighbor Solicitation (NS)</td><td>Host → solicited-node multicast</td><td>“What is the MAC for this IPv6 address?” (the ARP replacement), and duplicate address checks</td></tr>
+<tr><td>Neighbor Advertisement (NA)</td><td>Reply</td><td>“That address is mine; here is my MAC.”</td></tr>
+<tr><td>Redirect</td><td>Router → host</td><td>“A better first hop exists for that destination.”</td></tr>
+</table></div>
+<p>Before using any address, a host runs <b>Duplicate Address Detection (DAD)</b>: it sends an NS for its own new address, and if anyone answers, the address is already taken.</p>
+<p>The RA’s flags pick one of three methods:</p>
+<ul>
+<li><b>SLAAC only</b> (the Cisco default): the host builds its own address from the advertised /64 plus its own interface ID, and uses the router’s link-local as its gateway. No server needed. But SLAAC alone does not give DNS servers on older systems. (RAs can now carry DNS too, called RDNSS.)</li>
+<li><b>SLAAC + stateless DHCPv6</b> (O flag): address from SLAAC, extra settings such as DNS from a DHCPv6 server, which keeps no record of addresses.</li>
+<li><b>Stateful DHCPv6</b> (M flag): a DHCPv6 server assigns the address and keeps track of it, like DHCP for IPv4. Note the default gateway still comes from the RA, never from DHCPv6.</li>
+</ul>
+<p>On Cisco, an interface starts sending RAs once you turn on <code>ipv6 unicast-routing</code> and give the interface an IPv6 address. Forget the global command and PCs will not autoconfigure, and the router will not route IPv6 between interfaces. That is the number one IPv6 lab mistake.</p>
+
+<div class="kc" data-a="2"><p>PCs on a new IPv6 LAN only have FE80 addresses. The router interface has 2001:db8:acad:5::1/64 and is up. What is the most likely cause?</p><ol><li>The PCs need EUI-64 enabled</li><li>The /64 is too small for SLAAC</li><li><code>ipv6 unicast-routing</code> is not configured, so the router sends no RAs</li><li>IPv6 needs a DHCP server to work at all</li></ol><p class="why">Without ipv6 unicast-routing, the router does not act as an IPv6 router: no RAs, so hosts never learn the prefix.</p></div>
+
+<h2>Configuring IPv6 on a Cisco router</h2>
+<pre><code>R1(config)# ipv6 unicast-routing
+R1(config)# interface g0/0
+R1(config-if)# ipv6 address 2001:db8:acad:1::1/64
+R1(config-if)# ipv6 address fe80::1 link-local
+R1(config-if)# no shutdown
+R1(config-if)# interface g0/1
+R1(config-if)# ipv6 address 2001:db8:acad:2::/64 eui-64
+R1(config-if)# no shutdown</code></pre>
+<ul>
+<li>Giving any IPv6 address enables IPv6 on the interface and creates a link-local automatically, normally by EUI-64. <code>ipv6 enable</code> turns on IPv6 with only a link-local.</li>
+<li>Setting the link-local to something simple like <code>fe80::1</code> makes it easy to read in neighbour tables and routing tables. Use the same fe80::1 on every interface of the router: it is fine, because link-local only needs to be unique per link.</li>
+<li>Verify with <code>show ipv6 interface brief</code> (each interface with its link-local and global addresses) and <code>show ipv6 interface g0/0</code> (details, including joined multicast groups). Neighbours: <code>show ipv6 neighbors</code>. Routes: <code>show ipv6 route</code>.</li>
+<li>Hosts: Windows <code>ipconfig</code> shows several IPv6 addresses (temporary, link-local, global). <code>ping -6</code> forces IPv6.</li>
+</ul>
+<div data-lab="u1-v6"></div>
+
+<div class="tech"><b>On the job:</b> many security tools and firewall rules were written for IPv4 only. If IPv6 is enabled on hosts (it is, by default, on every modern OS), a rogue device sending RAs can become everyone’s gateway. Real networks use RA Guard on switches. Even if your network is IPv4-only, IPv6 is still on: plan for it.</div>
+
+<section class="pt"><h3>Packet Tracer lab 1.3: dual-stack LAN with SLAAC</h3>
+<ol>
+<li>Build: router R1, two switches, two PCs on each switch. R1 G0/0 to LAN 1, G0/1 to LAN 2.</li>
+<li>Configure IPv4: LAN 1 192.168.1.0/24, LAN 2 192.168.2.0/24, router on .1, PCs static.</li>
+<li>Configure IPv6 exactly as in the lab above (unicast-routing, 2001:db8:acad:1::1/64 with fe80::1 on G0/0; EUI-64 in 2001:db8:acad:2::/64 on G0/1).</li>
+<li>On every PC: Desktop → IP Configuration → IPv6 → <b>Automatic</b>. Record the address each PC builds and its gateway.</li>
+<li>Ping a LAN 2 PC from a LAN 1 PC using its IPv6 address. Then <code>tracert</code> to it.</li>
+<li>In Simulation mode, filter for ICMPv6, set one PC back to Static then Automatic, and watch the RS and RA.</li>
+<li>Remove <code>ipv6 unicast-routing</code> and repeat step 4 on one PC. What changes?</li>
+</ol>
+<details><summary>What you should see</summary>
+<p>LAN 1 PCs get addresses in 2001:db8:acad:1::/64 with an EUI-64 interface ID from their MAC (PT uses EUI-64 for SLAAC), and gateway FE80::1. LAN 2 PCs show R1’s EUI-64 link-local as their gateway, which is long and hard to read, a good argument for setting link-locals manually. Without unicast-routing, PCs fall back to link-local only and cannot reach the other LAN.</p></details>
+</section>
+
+<div class="kc" data-a="1"><p>Which IPv6 address type replaces IPv4 broadcast?</p><ol><li>Anycast</li><li>Multicast</li><li>Link-local unicast</li><li>Unique local</li></ol><p class="why">IPv6 has no broadcast. Tasks that used broadcast in IPv4, such as finding neighbours, use multicast groups like FF02::1 and solicited-node addresses.</p></div>
+
+<div class="key"><b>Key takeaways.</b> IPv6 is 128 bits, eight hex groups. Drop leading zeros and use :: once for the longest zero run. LANs are always /64. Know the types: GUA 2000::/3, link-local FE80::/10, ULA FC00::/7, multicast FF00::/8, ::1 loopback. Interface IDs are manual, EUI-64 (insert FFFE, flip bit 7) or random. Hosts use RS/RA for SLAAC, NS/NA instead of ARP, and DAD. On Cisco, ipv6 unicast-routing is required to route and to send RAs.</div>

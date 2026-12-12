@@ -1,0 +1,99 @@
+<h1>IP addressing basics</h1>
+<p class="lead">Every CCNA topic eventually comes back to addressing. This lesson makes you fluent in binary, shows exactly what a subnet mask does, and sorts out which addresses are special. It sets you up for full subnetting in Unit 1, which is the skill the exam tests hardest.</p>
+
+<h2>Why binary matters</h2>
+<p>An IPv4 address is a 32-bit number. Humans write it as four decimal numbers, called <b>octets</b>, separated by dots: <code>192.168.10.77</code>. Each octet is 8 bits, so it ranges from 0 (00000000) to 255 (11111111). Routers never see the dots or the decimal. They see 32 ones and zeros, and the subnet mask tells them which of those bits name the network. So to understand masks, subnets and routing, you must be able to move between decimal and binary quickly.</p>
+
+<h3>The place values</h3>
+<p>In an octet, each bit position is worth twice the one to its right:</p>
+<div class="tbl"><table><tr><th>Bit</th><td>1st</td><td>2nd</td><td>3rd</td><td>4th</td><td>5th</td><td>6th</td><td>7th</td><td>8th</td></tr><tr><th>Value</th><td>128</td><td>64</td><td>32</td><td>16</td><td>8</td><td>4</td><td>2</td><td>1</td></tr></table></div>
+<p><b>Binary to decimal:</b> add the values of the bits that are 1. <code>11000000</code> = 128 + 64 = 192. <code>10101000</code> = 128 + 32 + 8 = 168.</p>
+<p><b>Decimal to binary:</b> walk left to right. If the bit’s value fits in what is left, write 1 and subtract it; otherwise write 0. For 172: 128 fits (44 left) → 1; 64 does not → 0; 32 fits (12 left) → 1; 16 no → 0; 8 fits (4 left) → 1; 4 fits (0 left) → 1; then 0, 0. So 172 = <code>10101100</code>.</p>
+<div data-demo="binary"></div>
+<p>Learn these mask values by heart, because they are the only ones a mask octet can have. Each adds the next bit from the left:</p>
+<div class="tbl"><table><tr><th>Bits on</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td></tr><tr><th>Octet value</th><td>0</td><td>128</td><td>192</td><td>224</td><td>240</td><td>248</td><td>252</td><td>254</td><td>255</td></tr></table></div>
+
+<div class="kc" data-a="2"><p>What is <code>11100000</code> in decimal?</p><ol><li>192</li><li>240</li><li>224</li><li>248</li></ol><p class="why">128 + 64 + 32 = 224. That is also the mask octet for 3 network bits.</p></div>
+
+<h2>Network part and host part</h2>
+<p>An IP address has two parts. The <b>network portion</b> says which network the device is on; every device on that network shares it. The <b>host portion</b> identifies the device on that network and must be unique there. It is like a phone number: the area code is shared by a region, the rest is yours.</p>
+<p>The <b>subnet mask</b> marks the dividing line. It is also 32 bits: a run of 1s for the network bits, then 0s for the host bits. Mask <code>255.255.255.0</code> is twenty-four 1s and eight 0s, so the first three octets are the network. Writing the count of 1s is called <b>prefix notation</b> (or CIDR notation): <code>192.168.10.77/24</code>.</p>
+
+<h3>How a device finds the network address: AND</h3>
+<p>To find which network an address is on, a device does a bitwise <b>AND</b> of the address and the mask. AND gives 1 only when both bits are 1. Wherever the mask has 1s, the address bit passes through; wherever it has 0s, the result is 0. In effect, it wipes out the host bits.</p>
+<pre><code>Address 192.168.10.77   11000000.10101000.00001010.01001101
+Mask    255.255.255.0   11111111.11111111.11111111.00000000
+AND  →  192.168.10.0    11000000.10101000.00001010.00000000  (network)</code></pre>
+<p>This is exactly what your PC does in the “local or remote?” decision from the last lesson. It ANDs its own address and the destination with its mask, then compares the two results.</p>
+
+<h2>Three addresses in every subnet</h2>
+<ul>
+<li><b>Network address</b>: all host bits 0. Names the subnet itself, in routing tables for example. Not assignable to a device. <code>192.168.10.0</code>.</li>
+<li><b>Broadcast address</b>: all host bits 1. Reaches every host on the subnet. Not assignable. <code>192.168.10.255</code>.</li>
+<li><b>Usable host addresses</b>: everything in between. <code>192.168.10.1</code> to <code>192.168.10.254</code>.</li>
+</ul>
+<p>The number of usable hosts is <b>2<sup>h</sup> − 2</b>, where h is the number of host bits. The −2 removes the network and broadcast addresses. A /24 has 8 host bits: 2<sup>8</sup> − 2 = 254 hosts. Convention puts the default gateway on the first usable address (.1), though any usable address works.</p>
+<p>Play with the explorer below. Change the prefix and watch the network bits (yellow) and host bits (blue) move. You will use this tool heavily in Unit 1.</p>
+<div data-demo="subnet"></div>
+
+<div class="kc" data-a="0"><p>A host is 10.20.30.40 with mask 255.255.0.0. What is its network address?</p><ol><li>10.20.0.0</li><li>10.0.0.0</li><li>10.20.30.0</li><li>10.20.255.255</li></ol><p class="why">255.255.0.0 is /16, so the first two octets are network and the rest become 0: 10.20.0.0. The broadcast is 10.20.255.255.</p></div>
+
+<h2>Classes: history you still need</h2>
+<p>Originally, the first octet fixed the mask. You will still hear these terms, and the private ranges follow them:</p>
+<div class="tbl"><table>
+<tr><th>Class</th><th>First octet</th><th>Default mask</th><th>Notes</th></tr>
+<tr><td>A</td><td>1–126</td><td>/8 (255.0.0.0)</td><td>Huge networks. 127 is reserved for loopback.</td></tr>
+<tr><td>B</td><td>128–191</td><td>/16 (255.255.0.0)</td><td>Medium</td></tr>
+<tr><td>C</td><td>192–223</td><td>/24 (255.255.255.0)</td><td>Small</td></tr>
+<tr><td>D</td><td>224–239</td><td>none</td><td>Multicast</td></tr>
+<tr><td>E</td><td>240–255</td><td>none</td><td>Experimental</td></tr>
+</table></div>
+<p>Classful addressing wasted enormous numbers of addresses, so in 1993 it was replaced by <b>classless</b> addressing (CIDR), where any prefix length can be used. Today the mask, not the class, decides the network. When the exam says “classful”, it just means “using the default mask for that range”.</p>
+
+<h2>Public, private and special addresses</h2>
+<p>There are only about 4.3 billion IPv4 addresses, and they ran out years ago. Two fixes keep IPv4 alive: private addresses with NAT, and the move to IPv6.</p>
+<p><b>Private addresses (RFC 1918)</b> can be used by anyone inside their own network, and are never routed on the internet:</p>
+<ul>
+<li><code>10.0.0.0/8</code> (10.0.0.0 to 10.255.255.255)</li>
+<li><code>172.16.0.0/12</code> (172.16.0.0 to 172.31.255.255)</li>
+<li><code>192.168.0.0/16</code> (192.168.0.0 to 192.168.255.255)</li>
+</ul>
+<p>Your home router uses one public address from your ISP and translates all your private addresses to it. That is <b>NAT (Network Address Translation)</b>, covered properly in Unit 4.</p>
+<p><b>Special ranges to recognize instantly:</b></p>
+<ul>
+<li><code>127.0.0.0/8</code> loopback: the device itself. <code>ping 127.0.0.1</code> tests the TCP/IP stack without touching the network.</li>
+<li><code>169.254.0.0/16</code> link-local, called <b>APIPA</b> on Windows: a host gives itself one of these when it asked DHCP for an address and got no answer. Seeing one means “DHCP failed”.</li>
+<li><code>0.0.0.0</code>: “this host” or “any address”; as a route, 0.0.0.0/0 means “everything”, the default route.</li>
+<li><code>255.255.255.255</code>: broadcast to the local network.</li>
+<li><code>100.64.0.0/10</code>: shared space ISPs use for carrier-grade NAT.</li>
+<li><code>192.0.2.0/24</code>, <code>198.51.100.0/24</code>, <code>203.0.113.0/24</code>: reserved for documentation. You will see them in exam questions and in this course.</li>
+</ul>
+
+<div class="kc" data-a="3"><p>A user’s PC shows 169.254.88.12. What should you check first?</p><ol><li>The DNS server</li><li>The website they are trying to reach</li><li>The PC’s hosts file</li><li>Whether the PC can reach a DHCP server: cable, switch port, VLAN, DHCP scope or relay</li></ol><p class="why">169.254.x.x means the PC asked for an address and nobody answered. Work from the PC outwards toward the DHCP server.</p></div>
+
+<h2>Static or dynamic</h2>
+<p><b>Static</b> addresses are typed in by hand. They suit routers, switches, servers and printers, because other devices need to find them at a fixed address. <b>Dynamic</b> addresses come from DHCP, which hands out an address, mask, gateway and DNS servers for a lease period. DHCP suits user devices that come and go. A <b>DHCP reservation</b> gives one particular device (by MAC) the same address every time: dynamic delivery, predictable result. Keep static addresses out of the DHCP pool, or two devices will end up with the same address, an <b>IP conflict</b>.</p>
+
+<h2>A first look at IPv6</h2>
+<p>IPv6 addresses are <b>128 bits</b>, which is enough for every device anyone will ever build. They are written in <b>hexadecimal</b> as eight groups of four hex digits separated by colons:</p>
+<pre><code>2001:0db8:acad:0001:0000:0000:0000:0010</code></pre>
+<p>Hex uses 0–9 then a–f (10–15). Each hex digit is exactly 4 bits, so one group of four is 16 bits. Two rules shorten addresses: drop leading zeros in any group, and replace one run of all-zero groups with <code>::</code>. The address above becomes <code>2001:db8:acad:1::10</code>. A typical LAN uses a <b>/64</b> prefix: the first 64 bits name the network, the last 64 identify the host. There is no broadcast and usually no NAT. Unit 1 has a full lesson on IPv6. For now, be able to recognize one and know it is 128 bits.</p>
+
+<h2>Practice: put addresses on a router</h2>
+<p>Configure the router below. Try giving an interface its subnet’s network address on purpose, for example <code>ip address 192.168.10.0 255.255.255.0</code>, and read the error. Then do it properly.</p>
+<div data-lab="u0-ip"></div>
+
+<section class="pt"><h3>Packet Tracer lab 0.4: break it, then fix it</h3>
+<p><b>Goal:</b> see what wrong masks and gateways do to real traffic.</p>
+<ol>
+<li>Build: a router, a switch and three PCs. Router G0/0 = 192.168.10.1/24.</li>
+<li>PC1: 192.168.10.11/24, gateway .1. PC2: 192.168.10.12/24, gateway .1. PC3: 192.168.10.13 with mask <b>255.255.255.252</b> (/30) and gateway .1.</li>
+<li>From PC1, ping PC2, PC3 and the router. From PC3, ping PC1 and the router.</li>
+<li>Explain each result before you fix PC3’s mask.</li>
+<li>Now set PC2’s gateway to 192.168.10.254 (a wrong gateway). Ping PC1 from PC2. Then ping the router. Then ping 127.0.0.1.</li>
+</ol>
+<details><summary>Explanation</summary>
+<p>With a /30, PC3 thinks its network is 192.168.10.12/30 (.12 to .15). PC1 at .11 and the router at .1 look “remote” to PC3, so it sends to its gateway .1, but .1 is not inside its own /30, so it cannot even ARP for it. PC3 fails to reach anyone except possibly .14 or .15, which do not exist. PC1 can still send to PC3 (PC1’s /24 includes .13), but PC3’s replies fail, so the ping fails. Lesson: both ends must agree on the mask. A wrong gateway does not break local traffic: PC2 still reaches PC1 and the router at .1, because they are on its own subnet. It only breaks traffic to other networks. Ping 127.0.0.1 always works if TCP/IP is installed, so it proves nothing about the network.</p></details>
+</section>
+
+<div class="key"><b>Key takeaways.</b> Know the bit values 128 64 32 16 8 4 2 1 and the mask octets 128 192 224 240 248 252 254 255. The mask splits network bits from host bits; AND finds the network. Every subnet has a network address, a broadcast address and 2<sup>h</sup> − 2 usable hosts. Private ranges are 10/8, 172.16/12 and 192.168/16. 169.254 means DHCP failed. IPv6 is 128 bits in hex, usually /64 per LAN.</div>

@@ -1,0 +1,127 @@
+<h1>Talking to Cisco devices</h1>
+<p class="lead">Almost everything a network engineer does happens at a command line. This lesson covers how you connect to a Cisco device, how the IOS command line is organized, and the first configuration every new switch or router gets. By the end you will have secured a switch yourself in the simulator below.</p>
+
+<h2>The operating system: Cisco IOS</h2>
+<p>Routers and switches are computers. They have a CPU, memory, storage and an operating system. On most Cisco gear that operating system is <b>IOS</b>, or one of its descendants: IOS XE on newer routers and Catalyst switches, NX-OS in data centres. For the CCNA you learn classic IOS commands, which work almost unchanged on IOS XE.</p>
+<p>Four kinds of memory matter, because they explain why “save your config” is not optional:</p>
+<div class="tbl"><table>
+<tr><th>Memory</th><th>What lives there</th><th>Survives a reboot?</th></tr>
+<tr><td>RAM</td><td>The <b>running-config</b> (what the device is doing right now), routing and MAC tables, packet buffers</td><td>No</td></tr>
+<tr><td>NVRAM</td><td>The <b>startup-config</b>, loaded at boot</td><td>Yes</td></tr>
+<tr><td>Flash</td><td>The IOS image files (and on switches, the VLAN database)</td><td>Yes</td></tr>
+<tr><td>ROM</td><td>Bootstrap code and a recovery mode (ROMMON)</td><td>Yes</td></tr>
+</table></div>
+<p>Every command you type changes the running-config immediately. If the power goes out before you copy it to the startup-config, the change is gone. The flip side is useful: if you lock yourself out with a bad change and have not saved, a reload brings back the last saved config.</p>
+
+<h2>Getting a connection</h2>
+<p>There are three ways in, and you will use all three on the job.</p>
+<ul>
+<li><b>Console port</b>: a physical port (RJ-45 or USB) for direct, out-of-band access. You need it for a brand-new device with no IP address, or when the network is broken. Use a console (rollover) cable or a USB cable and a terminal program such as PuTTY or Tera Term at 9600 baud, 8 data bits, no parity, 1 stop bit, no flow control.</li>
+<li><b>SSH</b>: encrypted remote access across the network to the device’s IP address. This is the normal way to manage devices day to day.</li>
+<li><b>Telnet</b>: the old remote method. It sends everything, passwords included, in clear text. Know it for the exam, disable it in real life.</li>
+</ul>
+<p>Some routers also have an AUX port for a dial-up modem; you will rarely see one used today. Remote access over SSH or Telnet arrives on the device’s <b>vty lines</b> (virtual terminal lines), numbered 0 to 4 or 0 to 15. That is why you configure “line vty 0 4” to secure remote logins.</p>
+
+<div class="tech"><b>On the job:</b> keep a USB console cable in your bag, always. When a remote change goes wrong and SSH drops, the console port is how you get back in. Many sites also install a console server so this can be done remotely.</div>
+
+<h2>The command modes</h2>
+<p>IOS divides commands into modes so that looking and changing are separate. The prompt always tells you where you are.</p>
+<div class="tbl"><table>
+<tr><th>Prompt</th><th>Mode</th><th>What you can do</th><th>How you get there</th></tr>
+<tr><td><code>Switch&gt;</code></td><td>User EXEC</td><td>Basic look-only commands, ping</td><td>Where you land after login</td></tr>
+<tr><td><code>Switch#</code></td><td>Privileged EXEC</td><td>All show commands, debug, copy, reload</td><td><code>enable</code></td></tr>
+<tr><td><code>Switch(config)#</code></td><td>Global configuration</td><td>Change settings that affect the whole device</td><td><code>configure terminal</code></td></tr>
+<tr><td><code>Switch(config-if)#</code></td><td>Interface configuration</td><td>Settings for one port</td><td><code>interface g0/1</code></td></tr>
+<tr><td><code>Switch(config-line)#</code></td><td>Line configuration</td><td>Console and vty settings</td><td><code>line console 0</code></td></tr>
+</table></div>
+<p>To move back: <code>exit</code> goes up one level, <code>end</code> (or Ctrl+Z) jumps straight back to privileged EXEC from any configuration mode, and <code>disable</code> drops from privileged to user EXEC.</p>
+<p>One habit saves a lot of time: show commands only work in EXEC modes, but you can run them from configuration mode by putting <code>do</code> in front, for example <code>do show ip interface brief</code>.</p>
+
+<h2>The command line will help you</h2>
+<ul>
+<li><b>Abbreviations</b>: type just enough letters to be unique. <code>conf t</code> = configure terminal, <code>sh ip int br</code> = show ip interface brief, <code>int g0/1</code> = interface GigabitEthernet0/1, <code>no shut</code> = no shutdown.</li>
+<li><b>Tab</b> finishes the current word.</li>
+<li><b>?</b> on its own lists every command in this mode. After a word with a space (<code>show ?</code>) it lists what can come next. Straight after letters (<code>sh?</code>) it lists commands starting with them.</li>
+<li><b>Up arrow</b> (or Ctrl+P) brings back previous commands.</li>
+<li><b>Error messages</b> point at the problem: <code>% Invalid input detected at '^' marker</code> puts a caret under the first wrong character. <code>% Incomplete command</code> means you stopped too early. <code>% Ambiguous command</code> means your abbreviation matches more than one command.</li>
+<li><b>Most settings are removed with “no”</b> in front: <code>no shutdown</code>, <code>no ip address</code>, <code>no banner motd</code>.</li>
+</ul>
+<p>Try it now. The simulator below behaves like a real console for the commands in this course. On a phone, use the Tab, ? and ↑ buttons next to the input.</p>
+<div data-lab="u0-explore"></div>
+
+<div class="kc" data-a="2"><p>You are at <code>R1(config-if)#</code> and want to check interface status without leaving configuration mode. What do you type?</p><ol><li><code>show ip interface brief</code></li><li><code>exit show ip interface brief</code></li><li><code>do show ip interface brief</code></li><li><code>end show ip interface brief</code></li></ol><p class="why">Show commands belong to EXEC mode. The <code>do</code> prefix runs an EXEC command from any configuration mode.</p></div>
+
+<h2>The first configuration on every device</h2>
+<p>A new switch works out of the box: plug PCs in and it forwards frames. But it has no name, no passwords and no management address, so anyone with a cable can take control of it. Every device you install should get this baseline.</p>
+
+<h3>1. A hostname</h3>
+<p><code>hostname S1</code>. The name appears in the prompt, in logs and in neighbour discovery. Use a consistent pattern that says where and what, for example <code>HQ-FL2-SW1</code>. Names must start with a letter, have no spaces and be 64 characters or fewer.</p>
+
+<h3>2. Lock down privileged mode</h3>
+<p><code>enable secret class</code> protects the jump from <code>&gt;</code> to <code>#</code>. Always use <b>secret</b>, not <code>enable password</code>: the secret is stored as a one-way hash, while the password is stored in plain text (or weakly scrambled). If both exist, the secret wins.</p>
+
+<h3>3. Lock down the lines</h3>
+<pre><code>line console 0
+ password cisco
+ login
+line vty 0 4
+ password cisco
+ login</code></pre>
+<p>The <code>login</code> command is what makes the device actually ask for the password. A password with no <code>login</code> is never checked, and on vty lines, no password at all means remote access is refused. Later you will replace these shared line passwords with individual usernames (<code>login local</code>) and SSH, which is how real networks do it. That is covered in Unit 4.</p>
+
+<h3>4. Hide the passwords in the config</h3>
+<p><code>service password-encryption</code> scrambles every plain-text password in the configuration (line passwords, <code>enable password</code>) as “type 7”. Type 7 is easy to reverse with free tools, so it only stops someone reading over your shoulder. It is still expected on the exam and still good practice. The strong protection is <code>enable secret</code>, which uses a proper hash.</p>
+
+<h3>5. A legal banner</h3>
+<p><code>banner motd #Authorized access only#</code>. The character after <code>motd</code> marks the start and end of the message. Pick one that is not in the text. A warning banner matters legally: it tells intruders access is restricted. Never write “Welcome”.</p>
+
+<h3>6. Save</h3>
+<p><code>copy running-config startup-config</code>, or the shorter <code>write memory</code> (<code>wr</code>). To start completely fresh, <code>erase startup-config</code> and then <code>reload</code>.</p>
+
+<div class="kc" data-a="1"><p>A switch has <code>password cisco</code> configured on <code>line console 0</code>, but people connecting to the console are never asked for it. What is missing?</p><ol><li><code>enable secret</code></li><li><code>login</code> under the console line</li><li><code>service password-encryption</code></li><li><code>transport input ssh</code></li></ol><p class="why">The <code>login</code> command turns on password checking for that line.</p></div>
+
+<h2>Giving a switch a management address</h2>
+<p>A Layer 2 switch does not need an IP address to forward frames. Its ports have no addresses. But you need one to reach the switch with SSH or to ping it. The address goes on a virtual interface called a <b>switch virtual interface (SVI)</b>, normally <code>interface vlan 1</code> to start with. That interface is shut down by default.</p>
+<pre><code>interface vlan 1
+ ip address 192.168.1.2 255.255.255.0
+ no shutdown
+exit
+ip default-gateway 192.168.1.1</code></pre>
+<p>Why the default gateway? If you manage the switch from a PC on another subnet, the switch’s replies must go to a router. A Layer 2 switch does not route, so it needs <code>ip default-gateway</code>, just like a PC needs a gateway setting. Without it, you can manage the switch only from its own subnet. That is a very common real-world mistake.</p>
+
+<h2>Hosts need addresses too</h2>
+<p>For a PC to talk on an IP network it needs four settings: <b>IP address</b>, <b>subnet mask</b>, <b>default gateway</b>, and a <b>DNS server</b> to turn names into addresses. These can be typed in (static) or handed out automatically by <b>DHCP</b>. Servers, printers and network devices usually get static addresses or DHCP reservations so they do not change. Laptops and phones use DHCP. On Windows, <code>ipconfig /all</code> shows what a PC actually received; on macOS and Linux use <code>ifconfig</code> or <code>ip addr</code>.</p>
+
+<h2>Verify, always</h2>
+<p>A change is not done until you have verified it. The tools you will use constantly:</p>
+<ul>
+<li><code>show running-config</code>: what is configured now.</li>
+<li><code>show ip interface brief</code>: one line per interface with address and status. “administratively down” means it is shut down; “down/down” usually means no cable or nothing alive at the other end; “up/up” is healthy.</li>
+<li><code>show version</code>: IOS version, uptime, memory, and why it last rebooted.</li>
+<li><code>ping</code>: basic reachability. On Cisco, <code>!</code> is a reply and <code>.</code> is a timeout.</li>
+</ul>
+
+<h2>Your turn: secure a new switch</h2>
+<p>This is the same job you would do in a real office. Work through the task list. If you get stuck, every command is in this lesson, and the solution is under the console.</p>
+<div data-lab="u0-switch"></div>
+
+<div class="kc" data-a="0"><p>You can ping switch S1 (192.168.1.2) from a PC in the same subnet, but not from a PC in another subnet. Routing between the subnets works. What is the most likely cause?</p><ol><li>S1 has no <code>ip default-gateway</code></li><li>S1 has no <code>enable secret</code></li><li>Interface vlan 1 is shut down</li><li>The console password is wrong</li></ol><p class="why">If vlan 1 were down, the local ping would fail too. Without a default gateway, S1 cannot send replies to other subnets.</p></div>
+
+<section class="pt"><h3>Packet Tracer lab 0.2: manage a switch remotely</h3>
+<p><b>Goal:</b> do the same baseline on a real IOS image, then log in remotely from a PC.</p>
+<ol>
+<li>Build: a 2960 switch, a router, and two PCs. Connect a PC to the switch’s <b>console</b> port with a console cable (PC RS-232 to switch Console), and connect both PCs to switch ports with straight-through copper. Connect switch G0/1 to router G0/0.</li>
+<li>From the console PC, open Desktop → Terminal and apply every command from the lab above.</li>
+<li>On the router: <code>interface g0/0</code>, <code>ip address 192.168.1.1 255.255.255.0</code>, <code>no shutdown</code>.</li>
+<li>Give PC1 192.168.1.10/24, gateway 192.168.1.1.</li>
+<li>From PC1’s Command Prompt: <code>ping 192.168.1.2</code>, then <code>telnet 192.168.1.2</code>, log in with the vty password, then type <code>enable</code> and the secret.</li>
+<li>Back on the switch, <code>show running-config</code> and look at how the passwords appear.</li>
+<li>Save with <code>copy run start</code>. In Packet Tracer, power-cycle the switch from its Physical tab and confirm the configuration survived.</li>
+</ol>
+<details><summary>What you should see</summary>
+<p>Telnet asks for the vty password (because of <code>login</code>), then <code>enable</code> asks for the secret. In the running config, the line passwords appear as <code>password 7 0822455D0A16</code>-style type 7 strings and the secret as <code>enable secret 5</code> or <code>9</code> followed by a hash. If you forgot <code>copy run start</code>, the switch comes back with none of your work. Note that Telnet sent your passwords in clear text: open Simulation mode and inspect a Telnet packet to see them. That is why Unit 4 replaces Telnet with SSH.</p></details>
+</section>
+
+<div class="kc" data-a="3"><p>Which statement about <code>service password-encryption</code> is true?</p><ol><li>It replaces the need for enable secret</li><li>It encrypts traffic sent over Telnet</li><li>It hashes passwords with a strong algorithm</li><li>It applies weak, reversible type 7 encoding to plain-text passwords in the config</li></ol><p class="why">Type 7 only stops casual shoulder-surfing. It does not protect traffic and is easily reversed. Use enable secret and SSH for real protection.</p></div>
+
+<div class="key"><b>Key takeaways.</b> The running-config lives in RAM, so save it to NVRAM. Prompts tell you the mode: &gt;, #, (config)#, (config-if)#, (config-line)#. Baseline every device with a hostname, enable secret, console and vty passwords with login, password encryption, a warning banner and a saved config. A Layer 2 switch is managed through an SVI plus ip default-gateway.</div>

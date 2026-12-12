@@ -1,0 +1,139 @@
+<h1>Subnetting IPv4 for real</h1>
+<p class="lead">Subnetting is the skill the CCNA tests hardest and the one you will use every week as a tech. This lesson teaches one fast method that works for any prefix, shows it on three worked examples, then has you plan a real branch with VLSM and configure it. Budget the full 40 minutes, with paper and pen.</p>
+
+<h2>Why we subnet</h2>
+<p>You could put a whole company on one big /16 network. It would work, briefly. But every broadcast (ARP, DHCP) would reach every device, one virus could scan everything, and you could not apply different security rules to staff, guests and servers. <b>Subnetting</b> splits one address block into smaller networks so that you:</p>
+<ul>
+<li>shrink broadcast domains, which improves performance,</li>
+<li>separate groups for security, with a router or firewall controlling traffic between them,</li>
+<li>match each network’s size to its need instead of wasting addresses,</li>
+<li>make troubleshooting and routing tidy: one subnet per VLAN, per site, per link.</li>
+</ul>
+
+<h2>The core idea: borrowing host bits</h2>
+<p>To subnet, you move the mask boundary to the right, turning some host bits into network bits. Each bit you <b>borrow</b> doubles the number of subnets and halves the size of each one.</p>
+<ul>
+<li>Subnets created = <b>2<sup>s</sup></b>, where s is the number of borrowed bits.</li>
+<li>Usable hosts per subnet = <b>2<sup>h</sup> − 2</b>, where h is the number of host bits left.</li>
+</ul>
+<p>Example: start with 192.168.1.0/24 and borrow 2 bits, making /26. That gives 2<sup>2</sup> = 4 subnets, each with 6 host bits: 2<sup>6</sup> − 2 = 62 hosts.</p>
+
+<div class="tbl"><table>
+<tr><th>Prefix</th><th>Mask (last octet)</th><th>Block size</th><th>Subnets of a /24</th><th>Usable hosts</th></tr>
+<tr><td>/24</td><td>255.255.255.0</td><td>256</td><td>1</td><td>254</td></tr>
+<tr><td>/25</td><td>.128</td><td>128</td><td>2</td><td>126</td></tr>
+<tr><td>/26</td><td>.192</td><td>64</td><td>4</td><td>62</td></tr>
+<tr><td>/27</td><td>.224</td><td>32</td><td>8</td><td>30</td></tr>
+<tr><td>/28</td><td>.240</td><td>16</td><td>16</td><td>14</td></tr>
+<tr><td>/29</td><td>.248</td><td>8</td><td>32</td><td>6</td></tr>
+<tr><td>/30</td><td>.252</td><td>4</td><td>64</td><td>2</td></tr>
+<tr><td>/31</td><td>.254</td><td>2</td><td>128</td><td>2 (point-to-point only)</td></tr>
+<tr><td>/32</td><td>.255</td><td>1</td><td>256</td><td>1 (a single host route, loopbacks)</td></tr>
+</table></div>
+<p>Write this table out from memory a few times. On exam day you can rebuild it in under a minute at the start, and it answers most questions by lookup.</p>
+
+<h2>The block-size method</h2>
+<p>Here is the method that works for any address and prefix, without writing binary.</p>
+<ol>
+<li><b>Find the interesting octet</b>: the one where the mask is neither 255 nor 0. For /17 to /24 it is the 3rd octet; for /25 to /32 the 4th; for /9 to /16 the 2nd.</li>
+<li><b>Block size</b> (the “magic number”) = 256 − the mask value in that octet.</li>
+<li><b>Subnets start at multiples of the block size</b> in that octet: 0, block, 2×block, and so on.</li>
+<li><b>Network address</b>: the multiple that is equal to or just below the host’s value in that octet. Octets to the right become 0.</li>
+<li><b>Broadcast</b>: the next subnet’s start minus 1 in that octet, and 255 in every octet to the right.</li>
+<li><b>Usable range</b>: network + 1 to broadcast − 1.</li>
+</ol>
+
+<h3>Worked example 1: 192.168.10.77/26</h3>
+<ol>
+<li>/26 → mask 255.255.255.<b>192</b>. Interesting octet: the 4th.</li>
+<li>Block size = 256 − 192 = <b>64</b>.</li>
+<li>Subnets start at .0, .64, .128, .192.</li>
+<li>77 is between 64 and 128 → network <b>192.168.10.64</b>.</li>
+<li>Next subnet is .128 → broadcast <b>192.168.10.127</b>.</li>
+<li>Usable <b>.65 to .126</b>, 62 hosts.</li>
+</ol>
+
+<h3>Worked example 2: 10.4.130.200/27</h3>
+<p>/27 → mask .224, block 32 in the 4th octet. Multiples of 32: 0, 32, 64, 96, 128, 160, <b>192</b>, 224. 200 falls in the 192 block. Network <b>10.4.130.192</b>, broadcast <b>10.4.130.223</b>, usable .193 to .222.</p>
+
+<h3>Worked example 3: 172.16.45.10/20 (interesting octet is the 3rd)</h3>
+<ol>
+<li>/20 → 255.255.<b>240</b>.0. Interesting octet: the 3rd.</li>
+<li>Block size = 256 − 240 = <b>16</b>, counted in the 3rd octet.</li>
+<li>Multiples of 16: 0, 16, <b>32</b>, 48 … 45 is in the 32 block.</li>
+<li>Network <b>172.16.32.0</b> (4th octet becomes 0).</li>
+<li>Next subnet starts at 172.16.48.0, so broadcast is <b>172.16.47.255</b>.</li>
+<li>Usable 172.16.32.1 to 172.16.47.254. Hosts: 12 host bits → 2<sup>12</sup> − 2 = <b>4094</b>.</li>
+</ol>
+<p>That third example is where people slip: the 4th octet of the broadcast is 255, not the block size minus one. Check yourself with the explorer:</p>
+<div data-demo="subnet"></div>
+
+<div class="kc" data-a="0"><p>What is the broadcast address of the subnet containing 192.168.5.100/28?</p><ol><li>192.168.5.111</li><li>192.168.5.127</li><li>192.168.5.255</li><li>192.168.5.112</li></ol><p class="why">/28 → block 16. Multiples: 80, 96, 112. 100 sits in the 96 block (96 to 111), so the broadcast is .111. And .112 is the next subnet's network address.</p></div>
+
+<h2>Drill until it is automatic</h2>
+<p>Speed matters on the exam: you have about a minute per question. Do at least 20 of these, aiming for under 30 seconds each.</p>
+<div data-demo="drill"></div>
+
+<h2>Answering the other question types</h2>
+<h3>“Which mask gives at least N hosts?”</h3>
+<p>Find the smallest h where 2<sup>h</sup> − 2 ≥ N. Prefix = 32 − h. For 50 hosts: 2<sup>5</sup> − 2 = 30 (too small), 2<sup>6</sup> − 2 = 62 → h = 6 → <b>/26</b>.</p>
+<h3>“Which mask gives at least N subnets?”</h3>
+<p>Find the smallest s where 2<sup>s</sup> ≥ N, then add s to the original prefix. Need 10 subnets from a /24: 2<sup>4</sup> = 16 → <b>/28</b>.</p>
+<h3>“Are these two hosts on the same subnet?”</h3>
+<p>Find the network address of each with the same mask. Same network address means same subnet. 10.1.1.60/26 and 10.1.1.70/26: networks .0 and .64, so <b>no</b>, they need a router to talk.</p>
+<h3>“Which address is valid for a host?”</h3>
+<p>Rule out any address that is the network or broadcast of its subnet. 192.168.1.63/26 is a broadcast; 192.168.1.64/26 is a network; .65 is valid.</p>
+
+<div class="kc" data-a="2"><p>A subnet needs 500 hosts. What is the smallest prefix that fits?</p><ol><li>/24</li><li>/22</li><li>/23</li><li>/25</li></ol><p class="why">2<sup>9</sup> − 2 = 510 hosts, so 9 host bits: 32 − 9 = /23 (mask 255.255.254.0).</p></div>
+
+<h2>VLSM: right-sizing every subnet</h2>
+<p>Using one mask for everything wastes space. A point-to-point WAN link needs 2 addresses; giving it a /26 throws away 60. <b>Variable Length Subnet Masking (VLSM)</b> means using different prefix lengths in the same block. The method:</p>
+<ol>
+<li>List the subnets and the hosts each needs. Add room to grow.</li>
+<li>Sort from <b>largest to smallest</b>.</li>
+<li>For each, pick the smallest prefix that fits.</li>
+<li>Allocate from the start of the block, each subnet starting where the previous one ended. Because you go largest first, every block lands on a valid boundary automatically.</li>
+</ol>
+
+<h3>Worked VLSM plan: one branch, 172.16.10.0/24</h3>
+<div class="tbl"><table>
+<tr><th>Need</th><th>Hosts</th><th>Prefix</th><th>Block</th><th>Network</th><th>Usable range</th><th>Broadcast</th></tr>
+<tr><td>Staff</td><td>100</td><td>/25</td><td>128</td><td>172.16.10.0</td><td>.1 – .126</td><td>.127</td></tr>
+<tr><td>Guests</td><td>50</td><td>/26</td><td>64</td><td>172.16.10.128</td><td>.129 – .190</td><td>.191</td></tr>
+<tr><td>Cameras</td><td>12</td><td>/28</td><td>16</td><td>172.16.10.192</td><td>.193 – .206</td><td>.207</td></tr>
+<tr><td>WAN link</td><td>2</td><td>/30</td><td>4</td><td>172.16.10.208</td><td>.209 – .210</td><td>.211</td></tr>
+<tr><td colspan="7">Free for growth: 172.16.10.212 to .255</td></tr>
+</table></div>
+<p>Notice how each network starts right after the previous broadcast: .127 → .128, .191 → .192, .207 → .208. If you allocated the small ones first, the /25 would not fit on a boundary, which is why largest-first matters.</p>
+<p>The lab below uses a simpler version of this plan (Staff, Guests, then the WAN link straight after Guests at .192/30). Work out the addresses yourself before you type.</p>
+<div data-lab="u1-subnet"></div>
+
+<div class="kc" data-a="0"><p>Using VLSM on 10.10.0.0/24, you allocate a /26 for 60 hosts at 10.10.0.0. Where does the next /27 for 25 hosts start?</p><ol><li>10.10.0.64</li><li>10.10.0.32</li><li>10.10.0.60</li><li>10.10.0.128</li></ol><p class="why">The /26 runs from .0 to .63. The next block starts at .64, which is a valid /27 boundary (a multiple of 32).</p></div>
+
+<h2>Special prefixes</h2>
+<ul>
+<li><b>/30</b> is the classic point-to-point link: exactly 2 usable addresses.</li>
+<li><b>/31</b> (RFC 3021) is allowed on point-to-point links: both addresses are usable because there is no need for network or broadcast addresses. It saves space on big networks, and IOS accepts it.</li>
+<li><b>/32</b> identifies a single address. Used for loopback interfaces, which give routers a stable ID (Unit 3), and for host routes.</li>
+</ul>
+
+<h2>A glimpse of summarization</h2>
+<p>Good addressing makes routing tables small. If a site uses 10.20.0.0/24 to 10.20.3.0/24, those four networks share their first 22 bits, so another router can reach all of them with one route: <b>10.20.0.0/22</b>. This is <b>route summarization</b>. To find a summary: write the networks in binary, count the leading bits they share, and that is the prefix. Plan your addressing in contiguous, power-of-two-sized chunks per site and summarization comes for free. You will use this in Unit 3.</p>
+
+<div class="tech"><b>On the job:</b> keep an addressing spreadsheet or an IPAM tool, and write the plan before you configure anything. Leave gaps for growth between sites. Most messy networks got messy because someone allocated “just one more /24” wherever there was space.</div>
+
+<section class="pt"><h3>Packet Tracer lab 1.2: build the VLSM branch</h3>
+<ol>
+<li>Build: router BR1 (a 4331 or 2911) with three LAN-facing ports, three switches, and on each switch two PCs. Add a second router HQ connected to BR1’s third port to represent the WAN.</li>
+<li>Use the full VLSM table from this lesson (Staff /25, Guests /26, Cameras /28, WAN /30). Give each router interface the first usable address of its subnet and HQ the second WAN address.</li>
+<li>Give each PC a static address from its subnet with the right mask and gateway.</li>
+<li>Verify from BR1 with <code>show ip interface brief</code>, and ping every PC.</li>
+<li>Break-fix: give one Staff PC the mask 255.255.255.192 instead of .128 and address .100. Predict which hosts it can reach, then test.</li>
+</ol>
+<details><summary>Check your work</summary>
+<p>BR1 interfaces: 172.16.10.1/25, 172.16.10.129/26, 172.16.10.193/28, 172.16.10.209/30; HQ 172.16.10.210/30. With mask /26 and address .100, the PC thinks its network is 172.16.10.64/26 (.65 to .126) and its gateway .1 is outside it, so it cannot reach the gateway or anything off-subnet. It can still reach Staff PCs between .65 and .126 directly. A mask that is too small is one of the most common real-world misconfigurations.</p></details>
+</section>
+
+<div class="kc" data-a="3"><p>Which address can be assigned to a host in 192.168.20.0/27?</p><ol><li>192.168.20.32</li><li>192.168.20.31</li><li>192.168.20.0</li><li>192.168.20.30</li></ol><p class="why">/27 blocks of 32: the first is .0 to .31. .0 is the network, .31 the broadcast, .32 the next network. .30 is the last usable host.</p></div>
+
+<div class="key"><b>Key takeaways.</b> Borrowing a bit doubles subnets and halves their size. Block size = 256 − mask octet; networks start at its multiples; broadcast = next network − 1. Hosts = 2<sup>h</sup> − 2. For VLSM, sort needs largest first and allocate in order. /30 or /31 for point-to-point links, /32 for loopbacks. Contiguous blocks summarize into one route.</div>

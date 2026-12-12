@@ -1,0 +1,145 @@
+<h1>The physical layer and Ethernet</h1>
+<p class="lead">Most network outages are still physical: a bad cable, the wrong optic, a duplex mismatch, a port that was never enabled. This lesson covers the cables and standards you will actually handle, how an Ethernet frame is built, and exactly how a switch decides where a frame goes. It ends with the interface counters that tell you what is wrong.</p>
+
+<h2>Copper: twisted pair</h2>
+<p>Almost every desk, phone, camera and access point connects with <b>unshielded twisted pair (UTP)</b>: eight copper wires in four twisted pairs, ending in an <b>RJ-45</b> connector. The twisting cancels interference from neighbouring pairs (crosstalk) and from outside sources. <b>Shielded (STP/FTP)</b> cable adds foil for electrically noisy places like factories.</p>
+<div class="tbl"><table>
+<tr><th>Category</th><th>Typical use</th><th>Speed over 100 m</th></tr>
+<tr><td>Cat 5e</td><td>Older installs, still common</td><td>1 Gbps</td></tr>
+<tr><td>Cat 6</td><td>Standard new office cabling</td><td>1 Gbps (10 Gbps up to about 55 m)</td></tr>
+<tr><td>Cat 6a</td><td>New builds, Wi-Fi 6/7 access points, high PoE</td><td>10 Gbps</td></tr>
+<tr><td>Cat 8</td><td>Short data-centre links</td><td>25–40 Gbps up to 30 m</td></tr>
+</table></div>
+<p>The hard limit to remember: a twisted-pair Ethernet channel is <b>100 metres</b> maximum, including patch cords. Beyond that, signals degrade and you get errors. If you need more distance, add a switch in between or use fibre.</p>
+
+<h3>Straight-through, crossover and rollover</h3>
+<p>The two wiring standards, <b>T568A</b> and <b>T568B</b>, just swap the orange and green pairs. A cable with the same standard on both ends is <b>straight-through</b>. One with A on one end and B on the other is <b>crossover</b>.</p>
+<ul>
+<li>Traditionally, <b>unlike</b> devices (PC to switch, switch to router) used straight-through, and <b>like</b> devices (switch to switch, PC to PC, router to router) used crossover. The reason: a PC or router transmits on pins 1–2 and a switch receives on them, so like-to-like needs the pairs crossed.</li>
+<li>Modern ports support <b>Auto-MDIX</b>, which detects the cable and swaps pairs internally, so either cable works. Gigabit uses all four pairs in both directions and handles this automatically. The exam still asks which cable is “correct”, so know the rule.</li>
+<li>A <b>rollover (console) cable</b> reverses all eight pins. It connects a PC’s serial or USB adapter to a Cisco console port. It carries no Ethernet traffic.</li>
+</ul>
+
+<h3>Power over Ethernet</h3>
+<p><b>PoE</b> sends DC power over the same twisted pairs, so phones, cameras and access points need no power outlet. Standards: 802.3af (up to 15.4 W at the switch port), 802.3at PoE+ (30 W), 802.3bt (60 W and 90 W). Switches have a total <b>PoE budget</b>. When an access point “won’t come up”, check whether the switch has run out of power to give, with <code>show power inline</code>.</p>
+
+<div class="kc" data-a="1"><p>A new IP camera must go 140 m from the nearest switch. What is the right fix?</p><ol><li>Use Cat 6a instead of Cat 6</li><li>Use fibre, or put a switch in a closer location</li><li>Use a crossover cable</li><li>Turn on Auto-MDIX</li></ol><p class="why">Twisted-pair Ethernet is limited to 100 m whatever the category. Fibre or an intermediate switch (powered appropriately) solves it.</p></div>
+
+<h2>Fibre optic</h2>
+<p>Fibre carries light through a glass core. It ignores electrical interference, is very hard to tap, and goes much further than copper. Two kinds:</p>
+<ul>
+<li><b>Multimode (MMF)</b>: a wider core where light bounces along many paths. Cheaper optics using LEDs or VCSEL lasers. Distance up to a few hundred metres at 10 Gbps. Orange or aqua jacket. Used inside buildings and data centres.</li>
+<li><b>Single-mode (SMF)</b>: a tiny core and a laser, one straight path. Expensive optics, but distances of 10 km, 40 km and more. Yellow jacket. Used between buildings, campuses and by providers.</li>
+</ul>
+<p>Switches take fibre through pluggable <b>transceivers</b>: <b>SFP</b> (1 Gbps), <b>SFP+</b> (10 Gbps), <b>SFP28</b> (25 Gbps), <b>QSFP+/QSFP28</b> (40/100 Gbps). Connectors are usually <b>LC</b> (small, common on SFPs) or <b>SC</b> (square push-pull). The optic on both ends must match the fibre type and each other. An SR optic on single-mode fibre, or an SR optic talking to an LR optic, will not work.</p>
+
+<div class="tbl"><table>
+<tr><th>Standard</th><th>Speed</th><th>Medium</th><th>Max distance (typical)</th></tr>
+<tr><td>100BASE-TX</td><td>100 Mbps</td><td>Cat 5 UTP</td><td>100 m</td></tr>
+<tr><td>1000BASE-T</td><td>1 Gbps</td><td>Cat 5e/6 UTP</td><td>100 m</td></tr>
+<tr><td>1000BASE-SX</td><td>1 Gbps</td><td>Multimode fibre</td><td>about 550 m</td></tr>
+<tr><td>1000BASE-LX</td><td>1 Gbps</td><td>Single-mode fibre</td><td>about 10 km</td></tr>
+<tr><td>10GBASE-T</td><td>10 Gbps</td><td>Cat 6a UTP</td><td>100 m</td></tr>
+<tr><td>10GBASE-SR</td><td>10 Gbps</td><td>Multimode fibre</td><td>300–400 m (OM3/OM4)</td></tr>
+<tr><td>10GBASE-LR</td><td>10 Gbps</td><td>Single-mode fibre</td><td>10 km</td></tr>
+</table></div>
+<p>Read the names as: speed, BASE (baseband), then medium. T means twisted pair, S short wavelength (multimode), L long wavelength (single-mode).</p>
+
+<div class="kc" data-a="2"><p>Two buildings are 3 km apart and need a 10 Gbps link. Which combination works?</p><ol><li>10GBASE-T over Cat 6a</li><li>10GBASE-SR over multimode fibre</li><li>10GBASE-LR over single-mode fibre</li><li>1000BASE-SX over multimode fibre</li></ol><p class="why">Only single-mode fibre with a long-reach optic covers 3 km at 10 Gbps.</p></div>
+
+<h2>Wireless at a glance</h2>
+<p>Wi-Fi (IEEE 802.11) is also a physical medium: radio in the 2.4, 5 and 6 GHz bands. Everyone in range shares the same channel and takes turns, so adding clients slows everyone down. Lesson 5 in this unit covers channels and standards, and Unit 2 covers controllers and security.</p>
+
+<h2>The Ethernet frame</h2>
+<p>Ethernet (IEEE 802.3) is the Layer 2 protocol of every wired LAN. Each frame has this shape:</p>
+<div class="layer" style="margin:12px 0"><span style="background:#2a6475">Preamble + SFD 8 B</span><span style="background:#7fe0ae;color:#06222a">Destination MAC 6 B</span><span style="background:#7fe0ae;color:#06222a">Source MAC 6 B</span><span style="background:#ff8fb3;color:#06222a">Type 2 B</span><span style="background:#ffd23f;color:#2a2200">Data 46–1500 B</span><span style="background:#3fd0e0;color:#06222a">FCS 4 B</span></div>
+<ul>
+<li><b>Preamble and SFD</b>: a pattern that lets the receiver lock on to the signal timing.</li>
+<li><b>Destination MAC first</b>, so a switch can start deciding as soon as possible.</li>
+<li><b>Type</b> (EtherType) says what is inside: 0x0800 IPv4, 0x86DD IPv6, 0x0806 ARP.</li>
+<li><b>Data</b>: 46 to 1500 bytes. The 1500-byte maximum is the standard <b>MTU</b>. Frames shorter than 64 bytes in total are <b>runts</b>; frames over the maximum are <b>giants</b>. Both point to problems.</li>
+<li><b>FCS (frame check sequence)</b>: a CRC checksum. The receiver recalculates it; if it does not match, the frame was damaged on the wire and is dropped. This is the “CRC” counter you will read in a moment.</li>
+</ul>
+
+<h3>MAC addresses</h3>
+<p>A MAC is 48 bits (12 hex digits). The first 24 bits are the <b>OUI</b>, assigned to the manufacturer; the rest is the vendor’s serial number for that card. There are three types of destination:</p>
+<ul>
+<li><b>Unicast</b>: one specific card.</li>
+<li><b>Broadcast</b>: <code>FFFF.FFFF.FFFF</code>, every device in the broadcast domain.</li>
+<li><b>Multicast</b>: begins <code>01:00:5E</code> for IPv4 multicast or <code>33:33</code> for IPv6.</li>
+</ul>
+
+<h2>How a switch forwards frames</h2>
+<p>A switch keeps a <b>MAC address table</b> (also called the CAM table) mapping each MAC address to the port and VLAN it was seen on. For every frame it does two things:</p>
+<ol>
+<li><b>Learn</b>: read the <b>source</b> MAC and record it against the incoming port (or refresh the entry’s timer).</li>
+<li><b>Forward or flood</b>: look up the <b>destination</b> MAC in the same VLAN.
+<ul><li>Found on a different port → <b>forward</b> out that port only.</li>
+<li>Found on the same port it came in → <b>filter</b> (drop). It is already where it needs to be.</li>
+<li>Not found (unknown unicast), or a broadcast or multicast → <b>flood</b> out every port in the VLAN except the one it came in on.</li></ul></li>
+</ol>
+<p>Entries age out after 300 seconds of silence by default, so the table follows devices that move. Check it with <code>show mac address-table</code>. Try it below: send frames between PCs and watch the table fill.</p>
+<div data-demo="switchlearn"></div>
+
+<p>Switches move frames using one of two methods. <b>Store-and-forward</b> receives the whole frame and checks the FCS before sending it on, so damaged frames are dropped; it is the default on Catalyst switches. <b>Cut-through</b> starts forwarding once it has read the destination MAC, for lower latency in data centres, but it can pass on corrupted frames. A variant, fragment-free, waits for the first 64 bytes.</p>
+
+<div class="kc" data-a="3"><p>A switch has just booted with an empty MAC table. PC A sends a frame to PC C. What does the switch do?</p><ol><li>Drops the frame</li><li>Sends it back to PC A</li><li>Forwards it only to PC C’s port</li><li>Learns PC A’s MAC on its port, then floods the frame out all other ports in the VLAN</li></ol><p class="why">The source is always learned. The destination is unknown, so the frame is flooded. When PC C replies, the switch learns PC C’s port too, and from then on traffic between them is forwarded directly.</p></div>
+
+<h2>Duplex, collisions and autonegotiation</h2>
+<p><b>Half duplex</b> means a device can send or receive, but not both at once, like a walkie-talkie. Old hubs and shared cables worked this way. Two devices transmitting together cause a <b>collision</b>, handled by <b>CSMA/CD</b>: listen before sending, detect collisions, wait a random time and retry. <b>Full duplex</b> means sending and receiving at the same time on separate pairs. Collisions are impossible. Every modern switch port to a single device runs full duplex.</p>
+<p>A <b>collision domain</b> is the set of devices whose transmissions can collide. On a hub, every port shares one; on a switch, each port is its own, and with full duplex the idea effectively disappears.</p>
+<p>Ports use <b>autonegotiation</b> to agree on the best speed and duplex both support. Problems start when one side is hard-coded and the other is left on auto. The auto side can usually detect the speed, but not the duplex, so it falls back to half duplex. The result is a <b>duplex mismatch</b>: the link works, but slowly, with errors. The half-duplex side logs <b>late collisions</b>; the full-duplex side logs <b>CRC errors and runts</b>. The rule: set both ends to auto, or hard-code both ends the same.</p>
+<pre><code>interface g0/1
+ speed 1000
+ duplex full</code></pre>
+
+<h2>Reading interface counters</h2>
+<p><code>show interfaces</code> is the most useful troubleshooting command for Layers 1 and 2. Learn to read its status line and counters:</p>
+<pre><code>GigabitEthernet0/1 is up, line protocol is up
+  Full-duplex, 1000Mb/s, media type is RJ45
+     5 minute input rate 2045000 bits/sec, 410 packets/sec
+     183 runts, 0 giants, 0 throttles
+     2117 input errors, 1934 CRC, 0 frame, 0 overrun, 0 ignored
+     0 output errors, 0 collisions, 1 interface resets
+     0 late collision</code></pre>
+<div class="tbl"><table>
+<tr><th>Status line</th><th>Meaning</th><th>Look at</th></tr>
+<tr><td>administratively down / down</td><td>Someone typed <code>shutdown</code></td><td><code>no shutdown</code></td></tr>
+<tr><td>down / down</td><td>No signal: unplugged, bad cable, far end off, wrong optic</td><td>Layer 1</td></tr>
+<tr><td>up / down</td><td>Signal, but Layer 2 is not working: encapsulation or keepalive mismatch (common on serial links), or err-disabled port</td><td>Layer 2 settings</td></tr>
+<tr><td>up / up</td><td>Healthy at Layers 1 and 2</td><td>Move up to Layer 3</td></tr>
+</table></div>
+<div class="tbl"><table>
+<tr><th>Counter</th><th>Usually means</th></tr>
+<tr><td>CRC, input errors rising</td><td>Damaged frames: bad cable or connector, interference, or the full-duplex side of a duplex mismatch</td></tr>
+<tr><td>Runts</td><td>Frames under 64 bytes: collisions or mismatch</td></tr>
+<tr><td>Giants</td><td>Frames over the MTU: MTU misconfiguration</td></tr>
+<tr><td>Late collisions</td><td>The half-duplex side of a duplex mismatch, or a cable over 100 m</td></tr>
+<tr><td>Output drops</td><td>Congestion: more traffic queued than the link can send</td></tr>
+</table></div>
+<p>The output above shows CRC errors and runts on a full-duplex port, which points to a bad cable or a duplex mismatch with the neighbour. Next step: check the far end’s settings, then swap the patch cable. Clear counters with <code>clear counters</code> after a fix and watch whether errors return.</p>
+
+<div class="tech"><b>On the job:</b> before replacing hardware, swap the patch cable, then try a different switch port. A huge share of “dead port” tickets are a cable that was pinched in a door or stepped on. Use a cable tester for runs inside walls.</div>
+
+<div class="kc" data-a="0"><p>Interface G0/5 shows “Half-duplex, 100Mb/s” and a rising count of late collisions. The PC on the other end is hard-coded to 100/full. What is wrong, and what is the fix?</p><ol><li>Duplex mismatch: set both ends to auto, or both to the same fixed speed and duplex</li><li>The cable is too short</li><li>The VLAN is wrong</li><li>The switch port needs PortFast</li></ol><p class="why">The switch side was left on auto, could not detect duplex from the fixed PC, and fell back to half. Make both ends agree.</p></div>
+
+<h2>Practice: bring up a router’s interfaces</h2>
+<p>On a router, every interface starts shut down, unlike a switch. Give them descriptions (future you will thank you), addresses, and bring them up. Then verify.</p>
+<div data-lab="u1-ifaces"></div>
+
+<section class="pt"><h3>Packet Tracer lab 1.1: cables, counters and a duplex mismatch</h3>
+<ol>
+<li>Build two 2960 switches (S1, S2) and two PCs. Connect S1 Fa0/1 to S2 Fa0/1 with a <b>straight-through</b> cable. Does the link come up? (PT models Auto-MDIX on 2960s.) Then try connecting the PCs directly to each other with straight-through and note what happens.</li>
+<li>Connect PC1 to S1 Fa0/2 and PC2 to S2 Fa0/2, address them 10.1.1.1/24 and 10.1.1.2/24, and ping.</li>
+<li>On S1 run <code>show interfaces fa0/1</code> and <code>show mac address-table</code>. Which MACs are learned on Fa0/1?</li>
+<li>Create a mismatch: on S1 <code>interface fa0/1</code>, <code>duplex half</code>, <code>speed 100</code>. On S2 set <code>interface fa0/1</code>, <code>duplex full</code>, <code>speed 100</code>. Wait a minute and watch the console messages.</li>
+<li>Fix it with <code>duplex auto</code> and <code>speed auto</code> on both ends.</li>
+<li>Bonus: add a fibre link. Install a GLC-LH-SMD module in a router’s SFP slot if your PT version has one, or use the switch’s gigabit fibre ports, and connect with fibre.</li>
+</ol>
+<details><summary>What you should see</summary>
+<p>Switch-to-switch works with either cable thanks to Auto-MDIX; PC-to-PC with straight-through stays red because PCs do not auto-cross in PT. S1 learns PC2’s MAC on Fa0/1, because frames from PC2 arrive through S2. During the mismatch, CDP prints a “%CDP-4-DUPLEX_MISMATCH: duplex mismatch discovered on FastEthernet0/1” message. That is CDP, a Cisco discovery protocol you will meet in Unit 2, doing you a favour.</p></details>
+</section>
+
+<div class="kc" data-a="2"><p><code>show interfaces g0/2</code> says “GigabitEthernet0/2 is down, line protocol is down”. The port is not shut down. What do you check first?</p><ol><li>The IP address on the interface</li><li>The routing table</li><li>The physical layer: cable, connector, the device at the far end, and the optic type</li><li>The DNS configuration</li></ol><p class="why">down/down means no signal at all. Work at Layer 1 first. An IP address problem never makes an interface go down.</p></div>
+
+<div class="key"><b>Key takeaways.</b> UTP is limited to 100 m; Cat 6a for 10 Gbps. Multimode fibre for hundreds of metres, single-mode for kilometres, with matching optics. Ethernet frames carry destination and source MAC, an EtherType and an FCS. Switches learn source MACs and forward, filter or flood based on the destination. Mismatched duplex causes late collisions on one side and CRC errors on the other. Read the interface status line and counters before changing anything.</div>

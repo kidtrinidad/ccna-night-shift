@@ -1,7 +1,7 @@
 // Network first, so a new version of the game shows up the next time the app opens online.
 // Falls back to the cached copy when offline.
-const C='ccna-shift';
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png'])))});
+const C='ccna-shift-2';
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','game.html','course.css','app.js','sim.js','demos.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png'])))});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;

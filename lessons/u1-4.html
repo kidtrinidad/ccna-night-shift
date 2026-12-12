@@ -1,0 +1,126 @@
+<h1>TCP, UDP and the applications on top</h1>
+<p class="lead">IP gets a packet to the right computer. The transport layer gets it to the right program on that computer, and decides whether lost data gets resent. This lesson explains TCP and UDP well enough that you can predict how an application will behave on a bad link, and then follows DNS, DHCP and a web request step by step.</p>
+
+<h2>What the transport layer does</h2>
+<p>Your laptop might have a browser, a video call, an email client and a cloud backup all talking at once, through one IP address. The transport layer keeps those conversations apart and gives each the delivery style it needs. Its jobs:</p>
+<ul>
+<li><b>Multiplexing with ports</b>: each conversation is identified by port numbers, so data reaches the right application.</li>
+<li><b>Segmentation</b>: big data is cut into pieces that fit in packets, and put back together at the other end.</li>
+<li>Optionally, <b>reliability, ordering and flow control</b>, if the application wants them. That choice is TCP or UDP.</li>
+</ul>
+
+<h2>Ports and sockets</h2>
+<p>A port is a 16-bit number (0 to 65535). Servers listen on fixed, well-known ports; clients pick a random temporary one for each connection.</p>
+<ul>
+<li><b>Well-known ports</b>, 0–1023: standard services. HTTP 80, HTTPS 443, SSH 22, DNS 53.</li>
+<li><b>Registered ports</b>, 1024–49151: assigned to specific applications, such as 3389 for Remote Desktop.</li>
+<li><b>Dynamic or ephemeral ports</b>, 49152–65535: chosen by clients for their side of a connection.</li>
+</ul>
+<p>An IP address plus a port is a <b>socket</b>, for example 192.168.1.20:51514. A connection is identified by the pair of sockets plus the protocol. That is how your laptop can have ten tabs open to the same website: each uses a different source port. On a Windows PC, <code>netstat -an</code> lists every socket and its state.</p>
+
+<div class="kc" data-a="2"><p>A PC at 10.1.1.5 opens a web page on 203.0.113.80 over HTTPS. Which is a likely pair of sockets for that connection?</p><ol><li>10.1.1.5:443 → 203.0.113.80:443</li><li>10.1.1.5:80 → 203.0.113.80:51000</li><li>10.1.1.5:52811 → 203.0.113.80:443</li><li>10.1.1.5:22 → 203.0.113.80:443</li></ol><p class="why">The server listens on 443; the client uses a random ephemeral port as its source.</p></div>
+
+<h2>TCP: reliable, ordered, connection-based</h2>
+<p><b>TCP (Transmission Control Protocol)</b> gives an application a reliable stream of bytes, delivered in order, without duplicates. It costs extra messages and some delay. Here is how it does it.</p>
+
+<h3>1. It opens a connection first: the three-way handshake</h3>
+<p>Before any data moves, the two ends agree on starting sequence numbers: <b>SYN</b>, <b>SYN-ACK</b>, <b>ACK</b>. Step through it, including some data and an acknowledgement:</p>
+<div data-demo="tcp"></div>
+
+<h3>2. It numbers every byte</h3>
+<p>Each segment carries a <b>sequence number</b>, the position of its first byte in the stream. The receiver puts out-of-order segments back in order and spots gaps.</p>
+
+<h3>3. It acknowledges, and resends what was lost</h3>
+<p>The receiver sends back an <b>acknowledgement number</b>: the next byte it expects. If the sender does not get an acknowledgement in time, it retransmits. Acknowledgements are cumulative: “ack 1501” confirms everything up to byte 1500.</p>
+
+<h3>4. It controls the flow: windowing</h3>
+<p>Waiting for an ACK after every segment would be painfully slow over a long link. Instead the receiver advertises a <b>window size</b>: how many bytes the sender may send before waiting for an ACK. A busy receiver shrinks the window to slow the sender down; a healthy one lets it grow. This is <b>flow control</b>.</p>
+
+<h3>5. It backs off when the network is congested</h3>
+<p>When packets are lost, TCP assumes the network is congested and sends more slowly, then ramps up again. This is why a big download shares a link fairly with other TCP flows, and also why one lossy Wi-Fi link can make everything feel slow.</p>
+
+<h3>6. It closes politely</h3>
+<p>Each side sends <b>FIN</b> and the other acknowledges, so four messages close a connection. A <b>RST</b> aborts it instantly, which you will see when you connect to a port nothing is listening on.</p>
+<p>The TCP header carries source and destination ports, sequence and acknowledgement numbers, flags (SYN, ACK, FIN, RST, PSH, URG), window size and a checksum, for 20 bytes minimum.</p>
+
+<h2>UDP: fast and simple</h2>
+<p><b>UDP (User Datagram Protocol)</b> just adds ports and a checksum to the data and sends it. No handshake, no acknowledgements, no ordering, no retransmission, an 8-byte header. If a datagram is lost, it is gone, unless the application itself deals with it.</p>
+<p>That sounds worse, but it is exactly right for:</p>
+<ul>
+<li><b>Real-time voice and video</b>: a voice packet that arrives late is useless; resending it would only add delay. Better to skip it.</li>
+<li><b>Short request and reply</b> exchanges, such as DNS lookups: setting up a TCP connection would take longer than the question itself.</li>
+<li><b>Broadcast and multicast</b>, such as DHCP: TCP cannot do one-to-many.</li>
+<li><b>Applications that build their own reliability</b>: QUIC, which carries HTTP/3, runs on UDP so it can improve on TCP’s behaviour.</li>
+</ul>
+
+<div class="tbl"><table>
+<tr><th></th><th>TCP</th><th>UDP</th></tr>
+<tr><td>Connection setup</td><td>Three-way handshake</td><td>None</td></tr>
+<tr><td>Reliability</td><td>ACKs and retransmission</td><td>None (application’s job)</td></tr>
+<tr><td>Ordering</td><td>Sequence numbers</td><td>None</td></tr>
+<tr><td>Flow control</td><td>Windowing</td><td>None</td></tr>
+<tr><td>Header</td><td>20+ bytes</td><td>8 bytes</td></tr>
+<tr><td>Used by</td><td>HTTP/HTTPS, SSH, FTP, SMTP, BGP</td><td>DNS, DHCP, VoIP (RTP), SNMP, TFTP, NTP, syslog</td></tr>
+</table></div>
+
+<div class="kc" data-a="0"><p>Users on a congested link say file downloads are slow but complete, while video calls freeze and drop words. Why the difference?</p><ol><li>Downloads use TCP, which resends lost data; calls use UDP, which skips it to stay real-time</li><li>Calls use TCP and downloads use UDP</li><li>Both use UDP</li><li>The video app uses port 80</li></ol><p class="why">TCP trades time for completeness, so files arrive whole but slowly. UDP media keeps going without what was lost. QoS (Unit 4) protects the voice and video.</p></div>
+
+<h2>Applications you must understand</h2>
+
+<h3>DNS: names to addresses</h3>
+<p>When you type <code>www.example.com</code>, your PC asks its configured <b>DNS server</b> (a <b>recursive resolver</b>, often at the ISP or a router) over UDP 53. If the resolver does not have the answer cached, it walks the hierarchy: a <b>root</b> server points to the <b>.com</b> servers, which point to the <b>authoritative</b> server for example.com, which gives the answer. The resolver returns it to your PC and caches it for its TTL. Record types: <b>A</b> (IPv4 address), <b>AAAA</b> (IPv6), <b>CNAME</b> (alias), <b>MX</b> (mail server), <b>NS</b> (name server), <b>PTR</b> (reverse lookup). Test with <code>nslookup</code>. On Cisco devices, <code>ip name-server</code> sets the DNS server, and <code>no ip domain-lookup</code> stops the router from treating every mistyped command as a hostname to look up.</p>
+
+<h3>DHCP: automatic addressing</h3>
+<p>A new client has no address, so it uses broadcasts on UDP 67 and 68 in four steps, <b>DORA</b>:</p>
+<ol>
+<li><b>Discover</b>: the client broadcasts “any DHCP servers?”</li>
+<li><b>Offer</b>: a server offers an address, mask, gateway, DNS servers and lease time.</li>
+<li><b>Request</b>: the client broadcasts that it accepts that offer (so other servers know).</li>
+<li><b>Acknowledge</b>: the server confirms; the client can use the address.</li>
+</ol>
+<p>Halfway through the lease the client renews directly with the server. Because Discover is a broadcast and routers stop broadcasts, a DHCP server on another subnet needs a <b>relay</b>: <code>ip helper-address</code> on the router interface facing the clients. Unit 4 configures DHCP fully.</p>
+
+<h3>The web: HTTP and HTTPS</h3>
+<p>Opening <code>https://www.example.com</code> involves almost everything in this unit: DNS to find the address, ARP for the gateway’s MAC, a TCP handshake to port 443, a <b>TLS</b> handshake to agree encryption keys and check the server’s certificate, then HTTP requests (GET, POST) and responses with status codes (200 OK, 301 moved, 404 not found, 500 server error). HTTP/3 replaces TCP with QUIC over UDP.</p>
+
+<h3>The others in one line each</h3>
+<ul>
+<li><b>SSH</b> TCP 22: encrypted remote shell; how you manage network devices.</li>
+<li><b>Telnet</b> TCP 23: the same without encryption. Avoid it.</li>
+<li><b>FTP</b> TCP 21 for control, 20 or a negotiated port for data, with login. <b>SFTP/SCP</b> run over SSH and encrypt.</li>
+<li><b>TFTP</b> UDP 69: tiny, no login. Used to copy IOS images and configs on a trusted network.</li>
+<li><b>SMTP</b> TCP 25 sends mail between servers; clients fetch it with <b>IMAP</b> (143, or 993 with TLS) or <b>POP3</b> (110).</li>
+<li><b>SNMP</b> UDP 161 and traps on 162, <b>syslog</b> UDP 514, <b>NTP</b> UDP 123: the operations protocols in Unit 5.</li>
+</ul>
+
+<div class="kc" data-a="3"><p>A firewall blocks UDP but allows TCP. Users can still open some web pages by IP address but nothing by name. Which protocol is being blocked?</p><ol><li>HTTP</li><li>TLS</li><li>ARP</li><li>DNS, which uses UDP 53</li></ol><p class="why">Name resolution runs over UDP 53. Web traffic over TCP works, so pages load by IP.</p></div>
+
+<h2>Putting it together: one web request</h2>
+<p>Your PC (192.168.1.20/24, gateway .1, DNS 8.8.8.8) opens https://www.example.com. In order:</p>
+<ol>
+<li>The name is not cached, so it needs DNS. 8.8.8.8 is off-subnet, so the packet goes to the gateway.</li>
+<li><b>ARP</b> for 192.168.1.1 if it is not in the cache.</li>
+<li><b>DNS</b> query (UDP 53) to 8.8.8.8 → A record 93.184.215.14.</li>
+<li><b>TCP handshake</b> to 93.184.215.14:443 from an ephemeral port, again through the gateway (no new ARP needed).</li>
+<li><b>TLS handshake</b>: certificate check and key agreement.</li>
+<li><b>HTTP GET</b>, then the page arrives in many TCP segments, each acknowledged.</li>
+<li>Along the way, NAT on the home router swaps 192.168.1.20 for the public address (Unit 4).</li>
+</ol>
+<p>When a user says “the internet is slow”, you can now test each step separately: ping the gateway (L3 local), ping a public IP (routing and NAT), <code>nslookup</code> a name (DNS), then try the site (TCP and TLS).</p>
+
+<div class="tech"><b>On the job:</b> “ping works but the app doesn’t” usually means a port is blocked or the service is down. Ping is ICMP and tells you nothing about TCP 443. Test the actual port: <code>Test-NetConnection server -Port 443</code> in PowerShell, <code>telnet server 443</code> or <code>nc -vz server 443</code>.</div>
+
+<section class="pt"><h3>Packet Tracer lab 1.4: follow a web request</h3>
+<ol>
+<li>Build: PC, switch, router, and on a second router interface a switch with two servers: one DNS server (Services → DNS → On, add an A record <code>www.ccna.lab</code> → the web server’s IP) and one web server (Services → HTTP on).</li>
+<li>Give the PC a static address with the DNS server’s address in its DNS field. Make sure the PC can ping both servers.</li>
+<li>Switch to Simulation. Edit filters to show only <b>ARP, DNS, TCP and HTTP</b>.</li>
+<li>On the PC, open Desktop → Web Browser and go to <code>www.ccna.lab</code>. Step through every event.</li>
+<li>Click the TCP events and read the flags, sequence and acknowledgement numbers in the Outbound PDU Details. Find the SYN, SYN-ACK and ACK.</li>
+<li>Find the source port the PC chose for the web connection, and the DNS query’s transport protocol.</li>
+</ol>
+<details><summary>Check your answers</summary>
+<p>Order: ARP for the gateway (if needed), DNS query and response over UDP 53, then TCP SYN to port 80, SYN-ACK, ACK, then the HTTP request and response, then FIN/ACK at the end. The source port for the web connection is an ephemeral port above 1024 (PT picks numbers like 1025 upward, real systems from 49152). Note that the DNS and HTTP servers are both reached through the router, so their frames carry the router’s MAC as destination.</p></details>
+</section>
+
+<div class="key"><b>Key takeaways.</b> Ports identify applications; sockets (IP:port) identify connections. TCP is connection-based and reliable: three-way handshake, sequence and acknowledgement numbers, retransmission, windowing. UDP is connectionless and fast, for real-time media, DNS, DHCP and anything that handles its own reliability. Know the common ports. DNS turns names into addresses, DHCP hands out addresses with DORA, and a web request uses ARP, DNS, TCP, TLS and HTTP in sequence.</div>

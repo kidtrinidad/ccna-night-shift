@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCNA night shift</title>
+<meta name="claude:search" content="A browser study game for the Cisco CCNA 200-301 v2.0 exam, with a beginner Rookie mode that offers hints and short primers. You work a night shift in a network operations centre, closing tickets by subnetting, reading routing tables, tracing ACLs and MAC tables, reading syslog, and choosing fixes for real-world faults across all five exam domains. A packet crosses a drawn network on every right answer, and the game tracks mastery per domain. Similar to a quiz game or flashcard trainer, built as a dark server-room themed arcade.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#071b22">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b2730;--deep:#071b22;--panel:#113642;--line:#1d4f5d;--ink:#e9f7f8;--dim:#9cc3c9;--aq:#3fd0e0;--mg:#ff4f8b;--yl:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Chakra Petch","IBM Plex Sans",sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,7vw,52px)}
+h2{font-size:clamp(22px,4vw,30px)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--yl);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+header{background:var(--deep);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px;flex-wrap:wrap}
+.top b{font-family:"Chakra Petch",sans-serif;font-size:20px}
+.hud{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--dim)}
+.hud span b{color:var(--ink);font-size:16px}
+.hud .up i{display:inline-block;width:14px;height:8px;border-radius:2px;background:var(--aq);margin-left:3px}
+.hud .up i.off{background:#2b4650}
+#scene{display:block;width:100%;height:auto;background:linear-gradient(#0e3440,#0b2730)}
+.screen{display:none}.screen.on{display:block}
+.hero{padding-block:24px 8px}
+.hero p{color:var(--dim);max-width:62ch;margin:10px 0 0}
+.big{display:block;width:100%;min-height:56px;border:0;border-radius:10px;background:var(--aq);color:#06222a;font-weight:700;font-family:"Chakra Petch",sans-serif;font-size:20px;margin:20px 0 8px}
+.big:hover{filter:brightness(1.08)}
+.sub{color:var(--dim);font-size:14px;margin:0}
+.doms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px;margin-top:22px}
+.dom{display:block;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-height:44px}
+.dom:hover{border-color:var(--aq)}
+.dom b{display:block;font-size:16px}
+.dom small{color:var(--dim);font-size:13px}
+.bar{height:8px;background:#0a2129;border-radius:4px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--aq)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px}
+.tag{font-size:13px;color:var(--aq);font-weight:600}
+.q{font-size:17px;margin:6px 0 0}
+pre{background:var(--deep);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:14px/1.5 "IBM Plex Mono",monospace;overflow-x:auto;margin:12px 0 0;color:#d6f3f5}
+.opts{display:grid;gap:8px;margin-top:14px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;background:#0d2d37;border:1px solid var(--line);border-radius:10px;padding:12px;min-height:48px}
+.opt:hover:not([disabled]){border-color:var(--aq)}
+.opt kbd{flex:none;width:26px;height:26px;border-radius:6px;background:var(--line);display:grid;place-items:center;font:600 13px "IBM Plex Mono",monospace}
+.opt span{overflow-wrap:anywhere}
+.opt.mono span{font-family:"IBM Plex Mono",monospace;font-size:15px}
+.opt.ok{border-color:var(--aq);background:#0f4450}
+.opt.ok kbd{background:var(--aq);color:#06222a}
+.opt.bad{border-color:var(--mg);background:#3a1a2b}
+.opt.bad kbd{background:var(--mg);color:#2a0614}
+.opt[disabled]{cursor:default}
+.fb{display:none;margin-top:14px;border-left:4px solid var(--aq);padding:4px 0 4px 12px}
+.fb.on{display:block}
+.fb.badfb{border-color:var(--mg)}
+.fb h3{font-size:20px}
+.fb p{margin:6px 0 0;color:#cfe9ec}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:20px}
+.seg button{text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:10px 12px;min-height:56px}
+.seg button[aria-pressed=true]{border-color:var(--yl)}
+.seg b{display:block}.seg small{color:var(--dim);font-size:13px}
+.hb{width:100%;margin-top:10px;min-height:44px}
+.hb[disabled]{opacity:.5;cursor:default}
+.hint{display:none;margin-top:10px;background:#0d2d37;border:1px dashed var(--yl);border-radius:10px;padding:12px;color:#e6f2d8}
+.hint.on{display:block}
+.next{min-height:48px;border:0;border-radius:10px;background:var(--yl);color:#2a2200;font-weight:700;padding:0 22px;margin-top:12px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.stat{background:var(--panel);border-radius:10px;padding:12px}
+.stat b{display:block;font:700 clamp(26px,6vw,40px)/1 "Chakra Petch",sans-serif}
+.stat small{color:var(--dim)}
+.rows{margin-top:14px;display:grid;gap:10px}
+.row{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:14px}
+.row .bar{margin:0;height:12px}
+.row em{font-style:normal;text-align:right;color:var(--dim)}
+.miss{margin-top:10px}
+.miss summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btns button{flex:1 1 200px}
+.ghost{min-height:52px;border:1px solid var(--line);border-radius:10px;background:transparent;font-weight:600}
+.ghost:hover{border-color:var(--aq)}
+.foot{color:var(--dim);font-size:13px;margin-top:28px}
+.foot a{color:var(--aq)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <b>CCNA night shift</b> <a href="index.html" style="color:var(--aq);font-weight:600;text-decoration:none;padding:10px 0">← Course</a>
+    <div class="hud" id="hud" hidden>
+      <span>Ticket <b id="hT">1/12</b></span>
+      <span>Score <b id="hS">0</b></span>
+      <span>Streak <b id="hK">0</b></span>
+      <span class="up" id="hU">Uplinks</span>
+    </div>
+  </div>
+</header>
+
+<svg id="scene" viewBox="0 0 800 210" role="img" aria-label="Network diagram: PC, access switch, branch router, WAN cloud, core router and server">
+  <defs>
+    <linearGradient id="cl" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2a6475"/><stop offset="1" stop-color="#174452"/></linearGradient>
+    <linearGradient id="rt" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3fd0e0"/><stop offset="1" stop-color="#1b8fa0"/></linearGradient>
+  </defs>
+  <g opacity=".25" stroke="#3fd0e0" stroke-width="1">
+    <path d="M0 190H800M0 170H800" />
+  </g>
+  <g id="links" stroke-width="5" stroke-linecap="round" fill="none">
+    <path id="l0" d="M92 120H190" stroke="#ffd23f"/>
+    <path id="l1" d="M270 120H330" stroke="#3fd0e0"/>
+    <path id="l2" d="M400 120H440" stroke="#3fd0e0"/>
+    <path id="l3" d="M560 120H600" stroke="#3fd0e0"/>
+    <path id="l4" d="M670 120H712" stroke="#ffd23f"/>
+  </g>
+  <!-- PC -->
+  <g>
+    <ellipse cx="62" cy="168" rx="40" ry="6" fill="#06161c"/>
+    <rect x="28" y="84" width="68" height="50" rx="5" fill="#2a6475"/>
+    <rect x="34" y="90" width="56" height="38" rx="2" fill="#0a2129"/>
+    <path d="M40 100h30M40 108h40M40 116h22" stroke="#3fd0e0" stroke-width="3"/>
+    <rect x="54" y="134" width="16" height="16" fill="#174452"/>
+    <rect x="38" y="150" width="48" height="8" rx="3" fill="#2a6475"/>
+    <text x="62" y="195" text-anchor="middle" fill="#9cc3c9" font-size="14" font-family="IBM Plex Sans">PC1</text>
+  </g>
+  <!-- switch -->
+  <g>
+    <ellipse cx="230" cy="150" rx="46" ry="6" fill="#06161c"/>
+    <path d="M188 104h84v34h-84z" fill="#1b8fa0"/>
+    <path d="M188 104l10-12h84l-10 12z" fill="#3fd0e0"/>
+    <path d="M272 104l10-12v34l-10 12z" fill="#126575"/>
+    <path d="M200 114h24l-5-4M200 114l5 4M262 128h-24l5-4M262 128l-5 4" stroke="#06222a" stroke-width="3" fill="none"/>
+    <text x="230" y="178" text-anchor="middle" fill="#9cc3c9" font-size="14" font-family="IBM Plex Sans">SW1</text>
+  </g>
+  <!-- R1 -->
+  <g>
+    <ellipse cx="365" cy="150" rx="40" ry="7" fill="#06161c"/>
+    <path d="M330 108v24a35 10 0 0 0 70 0v-24z" fill="#1b8fa0"/>
+    <ellipse cx="365" cy="108" rx="35" ry="10" fill="url(#rt)"/>
+    <path d="M350 108h30M372 104l8 4-8 4M358 104l-8 4 8 4" stroke="#06222a" stroke-width="2.5" fill="none"/>
+    <text x="365" y="178" text-anchor="middle" fill="#9cc3c9" font-size="14" font-family="IBM Plex Sans">R1</text>
+  </g>
+  <!-- cloud -->
+  <g>
+    <path d="M450 138c-22 0-24-30 0-30 2-22 34-26 44-10 10-14 42-8 40 12 24 0 24 28 0 28z" fill="url(#cl)"/>
+    <path d="M450 138c-22 0-24-30 0-30" stroke="#3fd0e0" stroke-width="2" fill="none" opacity=".5"/>
+    <text x="500" y="128" text-anchor="middle" fill="#e9f7f8" font-size="15" font-family="Chakra Petch">WAN</text>
+  </g>
+  <!-- R2 -->
+  <g>
+    <ellipse cx="635" cy="150" rx="40" ry="7" fill="#06161c"/>
+    <path d="M600 108v24a35 10 0 0 0 70 0v-24z" fill="#1b8fa0"/>
+    <ellipse cx="635" cy="108" rx="35" ry="10" fill="url(#rt)"/>
+    <path d="M620 108h30M642 104l8 4-8 4M628 104l-8 4 8 4" stroke="#06222a" stroke-width="2.5" fill="none"/>
+    <text x="635" y="178" text-anchor="middle" fill="#9cc3c9" font-size="14" font-family="IBM Plex Sans">R2</text>
+  </g>
+  <!-- server -->
+  <g>
+    <ellipse cx="740" cy="170" rx="34" ry="6" fill="#06161c"/>
+    <rect x="712" y="62" width="56" height="104" rx="5" fill="#2a6475"/>
+    <rect x="768" y="66" width="8" height="100" fill="#174452"/>
+    <path d="M720 78h40M720 96h40M720 114h40M720 132h40" stroke="#0a2129" stroke-width="10"/>
+    <circle cx="754" cy="78" r="2.5" fill="#3fd0e0"/><circle cx="754" cy="96" r="2.5" fill="#ffd23f"/><circle cx="754" cy="114" r="2.5" fill="#3fd0e0"/>
+    <text x="740" y="195" text-anchor="middle" fill="#9cc3c9" font-size="14" font-family="IBM Plex Sans">SRV1</text>
+  </g>
+  <circle id="pk" cx="92" cy="120" r="8" fill="#ffd23f" stroke="#2a2200" stroke-width="2" opacity="0"/>
+  <text id="sx" x="400" y="52" text-anchor="middle" font-family="Chakra Petch" font-size="22" fill="#ff4f8b" opacity="0"></text>
+</svg>
+
+<main class="wrap">
+  <section class="screen on" id="home">
+    <div class="hero">
+      <h1>Close the tickets, keep the network up</h1>
+      <p>You are the on-call network engineer. Each shift brings 12 tickets from the CCNA 200-301 v2.0 exam: subnet a host, read a routing table, trace a frame or an ACL, read a syslog line, or pick the fix for a fault. Every wrong answer takes down an uplink. Lose them all and the shift ends.</p>
+    </div>
+    <div class="seg" role="group" aria-label="Difficulty">
+      <button data-v="rookie" aria-pressed="true"><b>Rookie</b><small>5 uplinks, hints, easier subnets</small></button>
+      <button data-v="pro" aria-pressed="false"><b>Pro</b><small>3 uplinks, no hints, exam-style</small></button>
+    </div>
+    <button class="big" id="go">Start a shift</button>
+    <p class="sub" id="best">Tickets lean toward the domains where you miss the most.</p>
+    <h2 style="margin-top:28px">Drill one domain</h2>
+    <p class="sub">10 tickets, no uplinks to lose. The bars show your accuracy so far on this device.</p>
+    <div class="doms" id="doms"></div>
+    <h2 style="margin-top:28px">Basics</h2>
+    <p class="sub">The short method behind each kind of ticket. In Rookie mode, “Show me how” opens these mid-ticket.</p>
+    <div id="basics"></div>
+    <p class="foot">Built for the five domains of CCNA 200-301 v2.0, which replaces v1.1 on 3 Feb 2027. Domain weights are Cisco's approximate figures; check the official exam topics before you book. Inspired by the learn-by-playing idea of <a href="https://github.com/HKUDS/Game-Anything">Game-Anything</a>.</p>
+  </section>
+
+  <section class="screen" id="play">
+    <div class="card">
+      <div class="tag" id="tg"></div>
+      <p class="q" id="qq"></p>
+      <div id="qc"></div>
+      <div class="opts" id="op"></div>
+      <button class="ghost hb" id="hb">Show me how</button>
+      <div class="hint" id="hp"></div>
+      <div class="fb" id="fb">
+        <h3 id="fh"></h3>
+        <p id="fe"></p>
+        <button class="next" id="nx">Next ticket</button>
+      </div>
+    </div>
+    <p class="sub" style="margin-top:12px">Keys 1 to 4 answer, Enter moves on.</p>
+  </section>
+
+  <section class="screen" id="end">
+    <div class="hero">
+      <h1 id="eh"></h1>
+      <p id="ep"></p>
+    </div>
+    <div class="stats" id="es"></div>
+    <h2 style="margin-top:24px">By domain this shift</h2>
+    <div class="rows" id="er"></div>
+    <div id="em"></div>
+    <div class="btns" style="margin-top:22px">
+      <button class="big" id="again" style="margin:0">Another shift</button>
+      <button class="ghost" id="home2">Back to the board</button>
+      <a class="ghost" href="index.html" style="display:flex;align-items:center;justify-content:center;flex:1 1 200px;color:var(--ink);text-decoration:none">Back to the course</a>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+const D={
+ infra:{n:'Network infrastructure and connectivity',w:25},
+ sw:{n:'Switching and network access',w:25},
+ rt:{n:'IP routing',w:20},
+ svc:{n:'Network services and security',w:20},
+ ai:{n:'AI, network operations and management',w:10}
+};
+const OLD={nf:'infra',na:'sw',ip:'rt',sv:'svc',sec:'svc',au:'ai'};
+const DK=Object.keys(D);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const ipS=n=>[n>>>24,n>>>16&255,n>>>8&255,n&255].join('.');
+const ipN=(a,b,c,d)=>((a<<24)|(b<<16)|(c<<8)|d)>>>0;
+const mk=p=>p===0?0:(0xFFFFFFFF<<(32-p))>>>0;
+const wc=p=>(~mk(p))>>>0;
+
+/* build a ticket: q text, cli block, options (first correct), explanation */
+function T(d,kind,q,opts,e,cli,mono){
+ const o=[...new Set(opts.map(String))];
+ return {d,kind,q,cli:cli||'',o,e,mono:!!mono};
+}
+function fill(c,cands,n){ /* correct + n unique distractors */
+ const out=[c];for(const x of cands){if(out.length>n)break;if(x!=null&&!out.includes(x))out.push(x)}return out;
+}
+
+/* ---------- generators ---------- */
+function randHost(){
+ const f=pick(['10','172','192']);
+ if(f==='10')return ipN(10,ri(0,255),ri(0,255),ri(0,255));
+ if(f==='172')return ipN(172,ri(16,31),ri(0,255),ri(0,255));
+ return ipN(192,168,ri(0,255),ri(0,255));
+}
+function gSubnet(){
+ let p,ip,m,net,bc;
+ do{p=diff==='rookie'?ri(24,30):ri(19,30);ip=diff==='rookie'?ipN(192,168,ri(0,255),ri(1,254)):randHost();m=mk(p);net=(ip&m)>>>0;bc=(net|wc(p))>>>0}while(ip===net||ip===bc);
+ const blk=2**(32-p),h=32-p,oi=Math.floor((p-1)/8),mo=(m>>>(24-8*oi))&255,mag=256-mo;
+ const oct=(ip>>>(24-8*oi))&255,start=Math.floor(oct/mag)*mag;
+ const host=`${ipS(ip)}/${p}`;
+ const why=`A /${p} mask is ${ipS(m)}. Octet ${oi+1} of the mask is ${mo}, so subnets step by ${mag} there. The host's octet ${oi+1} is ${oct}, which sits in the block starting at ${start}. That gives network ${ipS(net)}, broadcast ${ipS(bc)}, usable ${ipS(net+1)} to ${ipS(bc-1)}, and 2^${h} − 2 = ${blk-2} hosts.`;
+ const v=pick(['net','net','bc','bc','hosts','range','mask']);
+ const N=x=>x>=0&&x<=0xFFFFFFFF?ipS(x>>>0):null;
+ if(v==='net')return T('infra','Subnetting',`A user's PC is ${host}. What is its subnet's network address?`,fill(ipS(net),shuf([N(net+blk),N(net-blk),N(bc),N((ip&mk(Math.min(p+2,30)))>>>0),N(net+2*blk)]),3),why,'',true);
+ if(v==='bc')return T('infra','Subnetting',`Directed broadcast check: what is the broadcast address for host ${host}?`,fill(ipS(bc),shuf([N(bc-1),N(bc+blk),N(bc-blk),N(net+blk),N(bc+2*blk)]),3),why,'',true);
+ if(v==='hosts')return T('infra','Subnetting',`How many usable host addresses does the subnet of ${host} provide?`,fill(blk-2,shuf([blk,blk-1,blk/2-2,blk*2-2]),3),why,'',true);
+ if(v==='mask')return T('infra','Subnetting',`The DHCP scope needs the dotted-decimal mask for /${p}. Which is it?`,fill(ipS(m),shuf([ipS(mk(p-1)),ipS(mk(p+1)),ipS(wc(p)),ipS(mk(p+2))]),3),`/${p} means ${p} one-bits: ${ipS(m)}. The wildcard ${ipS(wc(p))} is its inverse, used in ACLs and OSPF.`,'',true);
+ const r=(a,b)=>`${ipS(a>>>0)} – ${ipS(b>>>0)}`;
+ return T('infra','Subnetting',`Which is the usable host range for the subnet holding ${host}?`,fill(r(net+1,bc-1),shuf([r(net,bc),r(net+1,bc),r(net+blk+1,bc+blk-1),r(net-blk+1,net-1)]),3),why,'',true);
+}
+
+function gRoute(){
+ const a=ri(1,250),b=ri(1,254),c=ri(1,254);
+ let dst=ipN(10,a,b,c);if(Math.random()<.15)dst=ipN(10,a+1,b,c);
+ const B=Math.random()<.75?b:(b^1);
+ const k=Math.random()<.55?Math.floor(c/32)*32:((Math.floor(c/32)+ri(1,7))%8)*32;
+ const R=[
+  {c:'S*',net:0,p:0,ad:'1/0',nh:'203.0.113.1',i:'Gi0/3'},
+  {c:'O ',net:ipN(10,a,0,0),p:16,ad:`110/${ri(2,40)}`,nh:'192.168.12.2',i:'Gi0/0'},
+  {c:'D ',net:ipN(10,a,B,0),p:24,ad:`90/${ri(28,31)*100+16}`,nh:'192.168.13.3',i:'Gi0/1'},
+  {c:'S ',net:ipN(10,a,B,k),p:27,ad:'1/0',nh:'192.168.14.4',i:'Gi0/2'}
+ ];
+ const hit=R.filter(r=>((dst&mk(r.p))>>>0)===r.net);
+ const best=hit.reduce((x,y)=>y.p>x.p?y:x);
+ const cli='R1# show ip route\n'+R.map(r=>`${r.c}  ${ipS(r.net)}/${r.p} [${r.ad}] via ${r.nh}, ${r.i}`).join('\n');
+ const lbl=r=>`via ${r.nh} (${r.i})`;
+ const e=`Matching routes: ${hit.map(r=>'/'+r.p).join(', ')}. The router always uses the longest prefix match, so ${ipS(best.net)}/${best.p} wins. Administrative distance and metric only break ties between routes to the same prefix.`;
+ return T('rt','Routing table',`R1 receives a packet for ${ipS(dst)}. Where does it forward it?`,[lbl(best),...R.filter(r=>r!==best).map(lbl)],e,cli,true);
+}
+
+function gAD(){
+ const pre=`172.16.${ri(0,255)}.0/24`;
+ const fl=ri(115,250);
+ const src=shuf([
+  ['EIGRP (internal)',90,`EIGRP, metric ${ri(28,40)*100+16}`],
+  ['OSPF',110,`OSPF, cost ${ri(2,9)}`],
+  ['RIP',120,(h=>`RIPv2, ${h} hop${h>1?'s':''}`)(ri(1,3))],
+  ['external EIGRP',170,`EIGRP external (D EX), metric ${ri(20,40)*100}`],
+  ['a floating static',fl,`a static route configured with distance ${fl}`],
+  ['eBGP',20,`eBGP from the ISP`]
+ ]).slice(0,ri(3,4));
+ const best=src.reduce((x,y)=>y[1]<x[1]?y:x);
+ return T('rt','Administrative distance',`R1 learns ${pre} from several sources at once: ${src.map(s=>s[2]).join('; ')}. Which one is installed in the routing table?`,[best[2],...src.filter(s=>s!==best).map(s=>s[2])],`Same prefix, so the lowest administrative distance wins before metrics are compared: ${src.map(s=>`${s[0]} ${s[1]}`).join(', ')}. Defaults to know: connected 0, static 1, eBGP 20, EIGRP 90, OSPF 110, RIP 120, external EIGRP 170, iBGP 200.`);
+}
+
+function gWild(){
+ const p=ri(17,30),n=(ipN(172,16,ri(0,255),ri(0,255))&mk(p))>>>0;
+ const s=w=>`network ${ipS(n)} ${w} area 0`;
+ return T('rt','OSPF config',`Enable OSPF area 0 on every interface in ${ipS(n)}/${p}. Which command fits?`,fill(s(ipS(wc(p))),shuf([s(ipS(mk(p))),s(ipS(wc(p+1))),s(ipS(wc(p-1)))]),3),`OSPF network statements use a wildcard mask, the inverse of the subnet mask: 255.255.255.255 − ${ipS(mk(p))} = ${ipS(wc(p))}.`,'',true);
+}
+
+function gMac(){
+ const m=()=>[0,0,0].map(()=>ri(0,65535).toString(16).padStart(4,'0')).join('.');
+ const P=n=>`Gi1/0/${n}`;
+ const vl={1:10,2:10,3:10,4:20,5:20};
+ const macs=[m(),m(),m(),m(),m()];
+ const tbl=[[10,macs[0],1],[10,macs[1],2],[10,macs[2],3],[20,macs[3],4],[20,macs[4],5]];
+ const inp=pick([1,2,3]);
+ const cs=pick(['fwd','fwd','same','unk','bc','vlan']);
+ let dst,ans,why;
+ const fl=`Flood out ${[1,2,3].filter(x=>x!==inp).map(P).join(' and ')}`;
+ const others=[1,2,3].filter(x=>x!==inp);
+ if(cs==='fwd'){const t=pick(others);dst=macs[t-1];ans=`Forward out ${P(t)} only`;why=`${dst} is in the MAC table for VLAN 10 on ${P(t)}, so this known unicast frame goes out that port only.`}
+ else if(cs==='same'){dst=macs[inp-1];tbl[inp-1][2]=inp;ans='Filter it (drop)';why=`The destination is learned on ${P(inp)}, the port the frame came in on. A switch never sends a frame back out its ingress port, so it filters it.`}
+ else if(cs==='unk'){dst=m();ans=fl;why=`${dst} is not in the table for VLAN 10, so it is an unknown unicast. The switch floods it out every other port in VLAN 10.`}
+ else if(cs==='bc'){dst='ffff.ffff.ffff';ans=fl;why='A broadcast is flooded out every port in the same VLAN except the one it arrived on. It never crosses into VLAN 20 without a router.'}
+ else{dst=macs[3];ans=fl;why=`${dst} is known, but only in VLAN 20. MAC lookups are per VLAN, so in VLAN 10 it is unknown and gets flooded within VLAN 10.`}
+ const cli='SW1# show mac address-table\nVlan  Mac Address     Type     Ports\n'+tbl.map(r=>`${String(r[0]).padEnd(6)}${r[1]}  DYNAMIC  ${P(r[2])}`).join('\n')+'\n\nAccess ports: Gi1/0/1-3 VLAN 10, Gi1/0/4-5 VLAN 20';
+ const src=m();
+ const opts=fill(ans,shuf([`Forward out ${P(others[0])} only`,`Forward out ${P(others[1])} only`,fl,'Filter it (drop)',`Forward out ${P(4)} only`,'Flood out every port on the switch']),3);
+ return T('sw','Switch forwarding',`A frame from ${src} to ${dst} arrives on ${P(inp)}. What does SW1 do with it?`,opts,why+` It also learns ${src} on ${P(inp)}.`,cli,true);
+}
+
+function gAcl(){
+ const a=ri(1,200),b=ri(1,250),sv=ipN(10,99,ri(0,255),ri(2,250));
+ const lab=ipN(10,a,b,0);
+ const rp=pick([22,23]),wp=pick([80,443]);
+ const L=[
+  {act:'deny',pr:'tcp',s:lab,sw:255,d:sv,dw:0,port:rp},
+  {act:'permit',pr:'tcp',s:ipN(10,a,0,0),sw:65535,d:sv,dw:0,port:wp},
+  Math.random()<.5?{act:'permit',pr:'icmp',s:0,sw:0xFFFFFFFF,d:0,dw:0xFFFFFFFF}:{act:'permit',pr:'udp',s:0,sw:0xFFFFFFFF,d:0,dw:0xFFFFFFFF,port:53}
+ ];
+ const A=(n,w)=>w===0?`host ${ipS(n)}`:w===0xFFFFFFFF?'any':`${ipS(n)} ${ipS(w)}`;
+ const name={22:'ssh',23:'telnet',80:'www',443:'443',53:'domain'};
+ const cli='R1# show access-lists\nExtended IP access list 110\n'+L.map((l,i)=>`    ${(i+1)*10} ${l.act} ${l.pr} ${A(l.s,l.sw)} ${A(l.d,l.dw)}${l.port?' eq '+name[l.port]:''}`).join('\n');
+ const srcs=[ipN(10,a,b,ri(2,250)),ipN(10,a,(b+ri(1,5))%256,ri(2,250)),ipN(172,16,ri(0,31),ri(2,250))];
+ const flows=[['tcp',rp],['tcp',wp],['tcp',wp===80?443:80],['icmp',null],['udp',53]];
+ const s=pick(srcs),f=pick(flows),d=Math.random()<.85?sv:sv+1;
+ const mt=(ip,n,w)=>((ip&~w)>>>0)===((n&~w)>>>0);
+ let hit=-1;
+ L.some((l,i)=>{if(l.pr!==f[0])return false;if(!mt(s,l.s,l.sw)||!mt(d,l.d,l.dw))return false;if(l.port&&l.port!==f[1])return false;hit=i;return true});
+ const pk=f[0]==='icmp'?'an ICMP echo (ping)':`${f[0].toUpperCase()} to port ${f[1]}`;
+ const opts=L.map((l,i)=>`${l.act==='permit'?'Permitted':'Denied'} by line ${(i+1)*10}`).concat('Denied by the implicit deny');
+ const ans=hit<0?opts[3]:opts[hit];
+ const e=hit<0?`No line matches ${ipS(s)} → ${ipS(d)} ${pk}, so it hits the invisible “deny any” at the end of every ACL.`:`ACLs are read top down and stop at the first match. Line ${(hit+1)*10} is the first that matches source, destination, protocol and port. The wildcard bits set to 1 are “don't care”.`;
+ return T('svc','ACL trace',`ACL 110 is applied inbound on R1. ${ipS(s)} sends ${pk} to ${ipS(d)}. What happens?`,[ans,...opts.filter(o=>o!==ans)],e,cli);
+}
+
+function v6c(g){ /* RFC 5952 compression */
+ const h=g.map(x=>x.replace(/^0+(?=.)/,''));
+ let bs=-1,bl=0;for(let i=0;i<8;){if(g[i]==='0000'){let j=i;while(j<8&&g[j]==='0000')j++;if(j-i>bl&&j-i>1){bs=i;bl=j-i}i=j}else i++}
+ if(bs<0)return h.join(':');
+ return h.slice(0,bs).join(':')+'::'+h.slice(bs+bl).join(':');
+}
+function gV6(){
+ const H=()=>ri(1,0xfff).toString(16).padStart(4,'0');
+ const T0=()=>(ri(1,15).toString(16)+ri(1,15).toString(16)+'00');
+ const runL=ri(2,3);
+ const g=runL===3?['2001','0db8','0000','0000','0000',T0(),'0000',H()]:['2001','0db8',H(),'0000','0000',T0(),'0000',H()];
+ const ok=v6c(g);
+ const hx=g.map(x=>x.replace(/^0+(?=.)/,''));
+ const dbl=(()=>{let s=hx.slice();const i=g.indexOf('0000');return s.slice(0,i).join(':')+'::'+s.slice(i+runL,6).join(':')+'::'+s[7]})();
+ const tz=ok.replace(/([1-9a-f]{2})00/,'$1');
+ const lead=v6c(g).replace(/^2001:db8/,'2001:0db8');
+ return T('infra','IPv6 addressing',`Document this address in its shortest valid form: ${g.join(':')}`,fill(ok,shuf([dbl,tz,lead]),3),`Drop leading zeros in each group, then replace the longest run of all-zero groups with :: once. “::” can appear only one time, and trailing zeros (like ${g[5]}) must stay.`,'',true);
+}
+
+const SEV=['Emergencies','Alerts','Critical','Errors','Warnings','Notifications','Informational','Debugging'];
+const LOGS=[['LINK',3,'UPDOWN','Interface GigabitEthernet0/1, changed state to down'],['LINEPROTO',5,'UPDOWN','Line protocol on Interface GigabitEthernet0/1, changed state to up'],['OSPF',5,'ADJCHG','Process 1, Nbr 2.2.2.2 on Gi0/0 from FULL to DOWN, Neighbor Down: Dead timer expired'],['SYS',5,'CONFIG_I','Configured from console by admin on vty0 (10.1.1.50)'],['SEC',6,'IPACCESSLOGP','list 110 denied tcp 10.1.1.5(51000) -> 10.99.1.1(23), 1 packet'],['SPANTREE',2,'BLOCK_BPDUGUARD','Received BPDU on port Gi1/0/7 with BPDU Guard enabled. Disabling port.'],['PM',4,'ERR_DISABLE','bpduguard error detected on Gi1/0/7, putting Gi1/0/7 in err-disable state'],['DUAL',5,'NBRCHANGE','EIGRP-IPv4 100: Neighbor 10.0.0.2 (Gi0/0) is down: holding time expired'],['SYS',2,'MALLOCFAIL','Memory allocation of 65536 bytes failed'],['PORT_SECURITY',2,'PSECURE_VIOLATION','Security violation occurred, caused by MAC address 0011.2233.4455 on port Gi1/0/3.'],['SSH',5,'SSH2_USERAUTH','User admin authentication for SSH2 Session from 10.1.1.50 succeeded'],['ILPOWER',5,'POWER_GRANTED','Interface Gi1/0/9: Power granted']];
+function gLog(){
+ const m=pick(LOGS),lv=m[1];
+ const line=`*Dec 12 03:${String(ri(10,59))}:${String(ri(10,59))}.${ri(100,999)}: %${m[0]}-${lv}-${m[2]}: ${m[3]}`;
+ const nm=i=>`${i} – ${SEV[i]}`;
+ if(Math.random()<.5){
+  return T('ai','Syslog',`What is the severity of this message on R1's console?`,fill(nm(lv),shuf([0,1,2,3,4,5,6,7].filter(x=>x!==lv).map(nm)),3),`The number between the dashes in %${m[0]}-${lv}-${m[2]} is the severity: ${lv}, ${SEV[lv]}. Lower numbers are more severe: 0 Emergencies, 1 Alerts, 2 Critical, 3 Errors, 4 Warnings, 5 Notifications, 6 Informational, 7 Debugging.`,line);
+ }
+ const t=ri(2,6),sent=lv<=t;
+ return T('ai','Syslog',`R1 has “logging host 10.9.9.9” and “logging trap ${t}” (${SEV[t].toLowerCase()}). Does this message reach the syslog server?`,[sent?`Yes: level ${lv} is ${t} or more severe`:`No: level ${lv} is less severe than ${t}`,sent?`No: level ${lv} is less severe than ${t}`:`Yes: level ${lv} is ${t} or more severe`],`logging trap ${t} sends levels 0 to ${t}. This message is level ${lv} (${SEV[lv]}), so it is ${sent?'sent':'not sent'}. It still shows in the local buffer if “logging buffered” allows that level.`,line);
+}
+const GEN={infra:[gSubnet,gSubnet,gV6],sw:[gMac],rt:[gRoute,gAD,gWild],svc:[gAcl],ai:[gLog]};
+/* short primers shown by the hint button and in Basics */
+const PR={
+ 'Subnetting':['Subnetting in four steps','Find the mask octet that is not 255 or 0 (for /24 to /30 it is the 4th). Block size = 256 minus that octet, e.g. /26 → 256 − 192 = 64. Networks start at multiples of the block: 0, 64, 128, 192. The host sits in the block at or below its own number: that start is the network, the next start minus 1 is the broadcast, everything between is usable. Usable hosts = 2^(host bits) − 2.'],
+ 'IPv6 addressing':['Shortening IPv6','IPv6 has 8 groups of 4 hex digits. Remove leading zeros in each group (0db8 → db8). Then replace the longest run of two or more all-zero groups with ::, once only. Never remove zeros from the end of a group.'],
+ 'Routing table':['Reading a routing table','For each route, check whether the destination falls inside its prefix. Of the routes that match, the one with the longest prefix (the biggest /number) wins. 0.0.0.0/0 matches everything, so it is used only when nothing more specific matches.'],
+ 'Administrative distance':['Which source does the router trust?','When two sources offer the exact same prefix, the lower administrative distance wins, and metrics are not compared across protocols. Connected 0, static 1, eBGP 20, EIGRP 90, OSPF 110, RIP 120, external EIGRP 170, iBGP 200.'],
+ 'OSPF config':['Wildcard masks','A wildcard mask is the subnet mask flipped: subtract each octet from 255. /24 = 255.255.255.0 → 0.0.0.255. 0 bits must match, 1 bits are “don\'t care”.'],
+ 'Switch forwarding':['How a switch forwards a frame','1. Learn: record the source MAC on the incoming port. 2. Look up the destination MAC in the same VLAN. Found on another port: forward out only that port. Found on the incoming port: drop it (filter). Not found, or a broadcast: flood out every other port in that VLAN.'],
+ 'ACL trace':['Reading an ACL','Check lines top to bottom and stop at the first line that matches protocol, source, destination and port. “host X” means exactly X, “any” means everything, and in a wildcard mask 0 must match while 255 is ignored. If nothing matches, the hidden “deny any” at the end drops it.'],
+ 'Syslog':['Syslog severity levels','Lower number = more serious: 0 Emergencies, 1 Alerts, 2 Critical, 3 Errors, 4 Warnings, 5 Notifications, 6 Informational, 7 Debugging. A memory aid: “Every Awesome Cisco Engineer Will Need Ice cream Daily”. In %LINK-3-UPDOWN the 3 is the severity. “logging trap N” sends levels 0 to N.']
+};
+
+/* ---------- scenario tickets: [domain, question, [correct, ...wrong], explanation, cli] ---------- */
+const S=[
+['nf','A user\'s laptop shows IP 169.254.31.7 and can reach nothing. What is the most likely cause?',['It could not reach a DHCP server, so it self-assigned an APIPA address','Its default gateway is misconfigured','DNS resolution is failing','The switch port is in the wrong VLAN for DNS'],'169.254.0.0/16 is link-local (APIPA). Windows uses it when DHCP Discover gets no reply. Check the port, VLAN, DHCP scope or relay.'],
+['nf','Gi0/1 on SW2 shows a steadily rising count of late collisions. What do you suspect first?',['A duplex mismatch: this side is half duplex','A bad DNS server','A spanning-tree loop','The VLAN is not allowed on a trunk'],'Late collisions appear on the half-duplex side of a duplex mismatch; the full-duplex side tends to log CRC and runt errors. Hard-set both ends or let both autonegotiate.','SW2# show interfaces gi0/1\n  Half-duplex, 100Mb/s\n  0 input errors, 0 CRC\n  2214 late collision'],
+['nf','Two buildings 8 km apart need a 10 Gbps link. Which media fits?',['Single-mode fiber (for example 10GBASE-LR)','Multimode fiber with 10GBASE-SR','Cat 6a copper','Cat 5e copper with PoE'],'Copper Ethernet tops out at 100 m. Multimode suits a few hundred metres. Single-mode with a laser optic covers kilometres; 10GBASE-LR reaches about 10 km.'],
+['nf','Why do voice calls use UDP rather than TCP?',['A late retransmitted voice packet is useless, and UDP avoids that delay and overhead','UDP guarantees in-order delivery','UDP has a three-way handshake that sets up the call','TCP cannot carry packets smaller than 1500 bytes'],'Real-time traffic prefers low delay over reliability. TCP retransmissions and windowing would add jitter; UDP simply sends.'],
+['nf','Which address is NOT in a private RFC 1918 range?',['172.32.10.5','172.31.200.1','10.255.0.1','192.168.100.20'],'RFC 1918: 10.0.0.0/8, 172.16.0.0/12 (172.16.0.0 to 172.31.255.255) and 192.168.0.0/16. 172.32.x.x is public.'],
+['nf','Every IPv6-enabled interface automatically gets an address starting with FE80. What type is it?',['Link-local','Global unicast','Unique local','Multicast'],'FE80::/10 is link-local: always present, only valid on that link, and used as the next hop by routing protocols. Unique local is FC00::/7, multicast is FF00::/8, global unicast is 2000::/3.'],
+['nf','A new IPv6 host wants to learn the prefix on its link with SLAAC. Where does it send its Router Solicitation?',['FF02::2, all routers on the link','FF02::1, all nodes on the link','FF02::1:2, all DHCP agents','The solicited-node address of its gateway'],'RS goes to FF02::2 (all routers); routers answer with a Router Advertisement, often to FF02::1. Both are NDP messages carried in ICMPv6.'],
+['nf','You are planning a 2.4 GHz wireless survey in North America. Which channels avoid overlapping each other?',['1, 6 and 11','1, 5, 9 and 13','36, 40, 44 and 48','2, 7 and 12'],'2.4 GHz channels are 5 MHz apart but about 22 MHz wide, so only 1, 6 and 11 do not overlap. Channels 36 to 48 are 5 GHz.'],
+['nf','The server team installs a hypervisor directly on bare-metal hardware with no host operating system. Which type is that?',['Type 1 hypervisor','Type 2 hypervisor','A container runtime','A virtual switch'],'Type 1 (ESXi, Hyper-V Server, KVM) runs on the hardware. Type 2 (VirtualBox, Workstation) runs as an application on a host OS. Containers share the host kernel.'],
+['nf','Staff use a web-based email service where the provider manages everything from hardware to the application. Which cloud model is this?',['SaaS','PaaS','IaaS','On-premises'],'SaaS delivers a finished application. PaaS gives you a platform to deploy your own code; IaaS gives you VMs, storage and networks to manage yourself.'],
+['nf','Twenty PCs connect to one Layer 2 switch, all in VLAN 1. How many broadcast and collision domains does the switch create?',['1 broadcast domain, 20 collision domains','20 broadcast domains, 1 collision domain','1 broadcast domain, 1 collision domain','20 of each'],'Each switch port is its own collision domain. All ports in one VLAN share one broadcast domain; only routers or VLANs split broadcasts.'],
+['nf','In a small campus, the core and distribution layers are merged into one pair of switches. What is that design called?',['Collapsed core (two-tier)','Spine-leaf','Three-tier','Small office/home office (SOHO)'],'Two-tier, or collapsed core, combines core and distribution to save cost when the campus is small. Spine-leaf is a data-centre design where every leaf links to every spine.'],
+['nf','Interface Gi0/2 shows “up/down”. What does that usually mean?',['Layer 1 is up but the line protocol is down, for example a keepalive or encapsulation mismatch','The interface was shut down by an administrator','The cable is unplugged','Everything is working normally'],'Status “up” means Layer 1 sees a signal; protocol “down” points to a Layer 2 problem. An unplugged cable is down/down, and “administratively down” means shutdown.'],
+
+['na','PCs in VLAN 30 on SW2 cannot reach their gateway on SW1. VLANs 10 and 20 work across the same trunk. What do you check first?',['Whether VLAN 30 is in the trunk\'s allowed VLAN list','Whether DTP is set to dynamic desirable','Whether PortFast is on the trunk','Whether the trunk is running LACP'],'If other VLANs cross the trunk, it is trunking. A VLAN missing from “switchport trunk allowed vlan” is silently dropped. Check with “show interfaces trunk”.','SW1# show interfaces trunk\nPort    Vlans allowed on trunk\nGi0/1   10,20'],
+['na','CDP keeps logging “Native VLAN mismatch discovered on Gi0/1 (1), with SW2 Gi0/1 (99)”. What is the fix?',['Set the same native VLAN on both ends of the trunk','Disable CDP on the trunk','Change the trunk to an access port','Enable PortFast trunk'],'The native VLAN carries untagged frames. If the ends disagree, untagged traffic leaks between VLANs. Use “switchport trunk native vlan 99” on both sides.'],
+['na','Both ends of a new inter-switch link are left at “switchport mode dynamic auto”. What forms?',['An access link, no trunk','A trunk','An EtherChannel','The ports go err-disabled'],'Dynamic auto only answers DTP requests and never starts negotiation. Auto + auto stays access. At least one side must be trunk or dynamic desirable.'],
+['na','Which switch becomes the STP root bridge?',['SW2: priority 4106','SW1: priority 32778, lowest MAC address','SW3: priority 32778, highest uptime','SW4: priority 61450, fastest uplink'],'The lowest bridge ID wins: priority first (including the VLAN ID extension), then the lowest MAC as a tie-break. Uptime and link speed do not matter.','SW1  32778  0011.1111.1111\nSW2   4106  00aa.2222.2222\nSW3  32778  0022.3333.3333\nSW4  61450  0000.0000.0004'],
+['na','A user plugs a small switch from home into their desk port and the port goes err-disabled. What triggered it?',['BPDU Guard saw a BPDU on a PortFast access port','Port security learned too many MACs','DHCP snooping saw a DHCP offer','The port speed did not match'],'BPDU Guard err-disables a PortFast edge port as soon as it receives a BPDU, which any switch running STP sends. It protects the topology from rogue switches and loops.'],
+['na','In Rapid PVST+, which port role is a discarding backup for the root port?',['Alternate port','Backup port','Designated port','Disabled port'],'An alternate port has a path to the root bridge through another switch and takes over if the root port fails. A backup port backs up a designated port on the same shared segment.'],
+['na','Both sides of an EtherChannel are configured “channel-group 1 mode passive”. What happens?',['No EtherChannel forms; neither side sends LACP','The channel forms with LACP','The channel forms with PAgP','It forms as a static “on” channel'],'LACP passive only responds. Active-active or active-passive forms; passive-passive does not. For PAgP, desirable must be on at least one side.'],
+['na','A port refuses to join an EtherChannel. Which setting must match the other members?',['Speed, duplex and the allowed VLAN list','The interface description','The CDP timer','The port\'s MAC address'],'Members must share speed, duplex, mode (access/trunk), access or native VLAN and allowed VLANs, or the port is suspended.'],
+['na','An IP phone and a PC share one access port. Data is VLAN 10, voice is VLAN 20. Which config is right?',['switchport access vlan 10 plus switchport voice vlan 20','switchport mode trunk with native VLAN 20','switchport access vlan 20 only','Two access VLANs on the same port'],'The voice VLAN feature tells the phone (via CDP or LLDP) to tag voice in VLAN 20 while the PC\'s untagged traffic stays in the access VLAN.'],
+['na','Lightweight APs must reach the WLC through a firewall. Which traffic do you allow?',['CAPWAP on UDP 5246 (control) and 5247 (data)','LWAPP on TCP 12222','RADIUS on UDP 1812 only','SNMP on UDP 161'],'Lightweight APs tunnel to the WLC with CAPWAP: UDP 5246 for control (DTLS encrypted) and UDP 5247 for data.'],
+['na','A branch AP should keep switching local traffic if the WAN link to the WLC goes down. Which AP mode?',['FlexConnect','Local mode','Monitor mode','Sniffer mode'],'FlexConnect APs can switch client traffic locally at the branch and keep serving clients when the WLC is unreachable. Local mode tunnels everything to the WLC.'],
+['na','You need neighbour discovery between Cisco switches and another vendor\'s firewall. Which protocol?',['LLDP','CDP','DTP','VTP'],'CDP is Cisco proprietary. LLDP (IEEE 802.1AB) is the vendor-neutral equivalent: “lldp run” globally.'],
+['na','A guest SSID should use the strongest personal (passphrase) security available. What do you pick?',['WPA3-Personal with SAE','WPA2-Personal with TKIP','WEP with a 128-bit key','Open with MAC filtering'],'WPA3-Personal replaces the PSK handshake with SAE, which resists offline dictionary attacks. TKIP and WEP are broken.'],
+
+['ip','Two OSPF routers are stuck in EXSTART/EXCHANGE. What is the classic cause?',['An MTU mismatch on the link','Mismatched hello timers','Different area IDs','Duplicate router IDs on different links'],'Neighbours that disagree on MTU cannot exchange DBD packets and stall in EXSTART/EXCHANGE. Hello, dead, area or subnet mismatches stop them from becoming neighbours at all.'],
+['ip','R3 must never become DR or BDR on its Ethernet segment. What do you configure?',['ip ospf priority 0 on its interface','router-id 0.0.0.0','ip ospf cost 65535','passive-interface on the segment'],'OSPF priority 0 removes a router from the DR/BDR election. Otherwise the highest priority, then highest router ID, wins.'],
+['ip','No router-id command is set. R1 has Gi0/0 10.1.1.1, Gi0/1 192.168.5.1 and Loopback0 172.16.0.1. Which router ID does OSPF choose?',['172.16.0.1, the loopback','192.168.5.1, the highest physical address','10.1.1.1, the first interface','0.0.0.0'],'Order: the router-id command, then the highest IP on an up loopback, then the highest IP on an up physical interface.'],
+['ip','The primary default route comes from OSPF. You want a static default via 10.0.0.2 only as a backup. Which command?',['ip route 0.0.0.0 0.0.0.0 10.0.0.2 130','ip route 0.0.0.0 0.0.0.0 10.0.0.2','ip route 0.0.0.0 0.0.0.0 10.0.0.2 90','ip route 0.0.0.0 255.255.255.255 10.0.0.2'],'A floating static route has a distance higher than the primary\'s (OSPF 110), so it only enters the table when the OSPF route disappears.'],
+['ip','R1 has HSRP priority 110 and R2 has 100. After R1 reboots, R2 stays the active router. Why?',['Preempt is not configured on R1','R1\'s priority is too low','The virtual IP differs on each router','HSRP only works with VRRP enabled'],'Without “standby 1 preempt”, a higher-priority router does not take back the active role from a working active router.'],
+['ip','In “O 10.5.0.0/16 [110/20] via 10.1.1.2”, what are 110 and 20?',['Administrative distance 110, metric (cost) 20','Metric 110, hop count 20','Area 110, router priority 20','Process ID 110, age 20 seconds'],'The bracket always shows [administrative distance/metric]. OSPF\'s default AD is 110 and its metric is cost.'],
+['ip','On a point-to-point OSPF link between R1 and R2, which is true?',['No DR or BDR is elected','The higher router ID becomes DR','Both routers become DR','Hellos are sent every 30 seconds'],'DR/BDR elections only happen on multi-access (broadcast and NBMA) networks. Point-to-point links go straight to FULL.'],
+['ip','Hosts in VLAN 20 cannot ping their gateway 10.20.0.1, configured on router subinterface G0/0.20. What is missing?',['encapsulation dot1Q 20 on the subinterface','ip helper-address on G0/0','switchport mode trunk on the router','A static route to 10.20.0.0'],'Router-on-a-stick subinterfaces must say which VLAN tag they handle. Without encapsulation dot1Q 20 the subinterface cannot carry VLAN 20 frames.','interface G0/0.20\n ip address 10.20.0.1 255.255.255.0'],
+['ip','Which command creates an IPv6 default route toward 2001:db8:0:1::1?',['ipv6 route ::/0 2001:db8:0:1::1','ipv6 route ::/128 2001:db8:0:1::1','ip route ::/0 2001:db8:0:1::1','ipv6 route 0::0 0::0 2001:db8:0:1::1'],'::/0 is the IPv6 default prefix. ::/128 is the unspecified address. IPv6 routes use “ipv6 route”, and remember “ipv6 unicast-routing” to forward at all.'],
+['ip','OSPF treats your 1 Gbps and 10 Gbps links as equal cost. What fixes it?',['auto-cost reference-bandwidth 100000 on every router','ip ospf priority 100','bandwidth 100 on the slow link','maximum-paths 1'],'Cost = reference bandwidth / interface bandwidth, and the default reference is 100 Mbps, so anything 100 Mbps or faster costs 1. Raise it the same on all routers.'],
+['ip','You want OSPF to advertise a LAN subnet but stop sending hellos onto that LAN. Which command?',['passive-interface on that interface','no network for that subnet','ip ospf hello-interval 0','shutdown the interface'],'A passive interface stays in OSPF (its network is advertised) but sends no hellos, so no neighbours form there.'],
+['ip','A route to 10.8.8.0/24 shows a next-hop that is not on a connected network. How does the router forward to it?',['A recursive lookup for the next hop in the routing table','It drops the packets','It floods the packet','It sends an ARP for 10.8.8.0'],'The router looks up the next-hop address itself to find the exit interface. If that lookup fails, the route is not installed.'],
+
+['sv','In NAT terms, what is the inside global address?',['The public address that represents an inside host on the outside','The private address configured on the inside host','The address of the outside server as seen inside','The address of the router\'s inside interface'],'Inside local is the host\'s real private IP; inside global is the translated public IP. Outside local/global describe the remote host.'],
+['sv','200 users must share one public address on G0/1 to reach the Internet. Which command?',['ip nat inside source list 1 interface g0/1 overload','ip nat inside source static 10.1.1.10 203.0.113.5','ip nat pool PUB 203.0.113.5 203.0.113.5 netmask 255.255.255.0','ip nat outside source list 1 interface g0/1'],'PAT (overload) maps many inside hosts to one address by tracking unique source ports. Also mark interfaces with “ip nat inside” and “ip nat outside”.'],
+['sv','An internal web server at 10.1.1.10 must always appear on the Internet as 203.0.113.10. What do you use?',['Static NAT','PAT with overload','Dynamic NAT from a pool','DHCP reservation'],'Static NAT is a fixed one-to-one mapping, so outside users can start connections to the server.'],
+['sv','Syslog timestamps from routers disagree by minutes, so you cannot correlate an outage. What fixes it?',['Point every device at an NTP server','Raise the logging buffer size','Enable SNMP traps','Use “service timestamps debug uptime”'],'NTP syncs device clocks. A lower stratum number means closer to the reference clock. Combine with “service timestamps log datetime”.'],
+['sv','Clients in VLAN 30 get no address. The DHCP server is in another subnet. What do you configure, and where?',['ip helper-address with the server\'s IP on the VLAN 30 gateway interface','ip helper-address on the DHCP server','ip dhcp excluded-address on the switch','A static route on the clients'],'DHCP Discover is a broadcast that routers do not forward. The helper on the client-facing gateway relays it as unicast to the server.'],
+['sv','What is the order of the DHCP exchange?',['Discover, Offer, Request, Acknowledge','Request, Offer, Discover, Acknowledge','Discover, Request, Offer, Acknowledge','Offer, Discover, Acknowledge, Request'],'DORA: the client broadcasts Discover, the server Offers, the client Requests that offer, and the server Acknowledges.'],
+['sv','Monitoring must authenticate and encrypt SNMP. Which version?',['SNMPv3 with authPriv','SNMPv2c','SNMPv1','SNMPv2c with a long community string'],'Only SNMPv3 offers authentication and encryption (authPriv). v1 and v2c send community strings in clear text.'],
+['sv','With “logging trap warnings”, which syslog levels reach the server?',['0 to 4: emergencies through warnings','4 to 7: warnings through debugging','Only level 4','0 to 7: everything'],'Levels run 0 emergencies, 1 alerts, 2 critical, 3 errors, 4 warnings, 5 notifications, 6 informational, 7 debugging. A level sends itself and everything more severe.'],
+['sv','Voice quality drops under load. How should voice packets be marked and queued?',['DSCP EF (46) in a low-latency priority queue','DSCP AF11 in a best-effort queue','CoS 0 with weighted fair queuing','DSCP CS1 as scavenger traffic'],'Expedited Forwarding marks voice, and LLQ gives it a strict-priority queue with a policed limit so it cannot starve other classes.'],
+['sv','You copy an IOS image with TFTP. What do you know about TFTP?',['It uses UDP 69 and has no authentication','It uses TCP 21 with a username and password','It encrypts the file with SSH','It uses TCP 22'],'TFTP is simple and connectionless (UDP 69). FTP uses TCP 20/21 with login. SCP and SFTP run over SSH and encrypt.'],
+['sv','Pinging 10.9.9.9 works, but pinging fileserver.corp fails. Where do you look?',['DNS: the name server setting or the record','The default gateway','The switch port VLAN','The ARP cache'],'If IP reachability works but names do not resolve, it is DNS. On IOS: ip name-server and ip domain-lookup.'],
+['sv','Which statement about SNMP traps is true?',['The agent sends them unsolicited to the manager on UDP 162','The manager polls them on UDP 161','They need TCP for delivery','They only work in SNMPv3'],'Gets and sets go from manager to agent on UDP 161. Traps and informs go from agent to manager on UDP 162; informs are acknowledged.'],
+
+['sec','Port security with “violation restrict” sees a third MAC address on a port limited to 2. What happens?',['Frames from the new MAC drop, a log is sent and the violation counter rises; the port stays up','The port goes err-disabled','Frames drop silently with no log or counter','The new MAC replaces the oldest one'],'Protect drops silently. Restrict drops, logs and counts. Shutdown (the default) err-disables the port.'],
+['sec','A rogue DHCP server on a desk port hands out a wrong gateway. Which feature stops it?',['DHCP snooping, with only uplinks to the real server trusted','Dynamic ARP Inspection alone','Port security with sticky MACs','Root Guard'],'DHCP snooping drops server messages (Offer, Ack) arriving on untrusted ports. Mark only the path to the legitimate server as trusted.'],
+['sec','Dynamic ARP Inspection drops valid ARP replies on access ports. Which feature must also be running?',['DHCP snooping, which builds the binding table DAI checks','Port security','802.1X','Private VLANs'],'DAI checks ARP against the DHCP snooping binding table, or ARP ACLs for static hosts. Without bindings, valid replies on untrusted ports drop.'],
+['sec','You must log every command each admin runs on routers, with the full packet encrypted. Which AAA protocol?',['TACACS+','RADIUS','LDAP over UDP','Kerberos'],'TACACS+ (TCP 49) encrypts the whole payload and separates authentication, authorization and accounting, allowing per-command authorization. RADIUS (UDP) encrypts only the password.'],
+['sec','An email that looks like it is from the bank\'s auditors targets only the CFO by name. What attack is this?',['Whaling','Vishing','Smishing','Tailgating'],'Phishing is broad, spear phishing targets a person, and whaling targets senior executives. Vishing is by voice, smishing by SMS.'],
+['sec','An unpatched router OS bug is a ___; code that uses it is an ___; a group likely to try is a ___.',['Vulnerability, exploit, threat','Threat, vulnerability, exploit','Exploit, threat, vulnerability','Risk, attack, mitigation'],'A vulnerability is the weakness, an exploit takes advantage of it, and a threat is the actor or event that could use it.'],
+['sec','Admins sign in with a password plus a code from an app on their phone. What is this?',['Multifactor authentication: something you know and something you have','Single sign-on','Two passwords counted as two factors','Biometric authentication'],'MFA combines different factor types: knowledge, possession and inherence. Two passwords are still one factor type.'],
+['sec','Which command protects privileged EXEC access with a strong hash?',['enable secret with a type 8 or 9 hash','enable password','service password-encryption','line console 0 then password'],'enable secret hashes the password and overrides enable password. service password-encryption only applies reversible type 7.'],
+['sec','SSH login to a new switch fails. Which step is required before generating keys?',['Set a hostname and an ip domain-name','Enable telnet on the VTY lines','Configure an enable password','Turn on HTTP server'],'RSA key names use hostname.domain. Then: crypto key generate rsa (2048 bits or more), ip ssh version 2, a local user and transport input ssh on the VTYs.'],
+['sec','Remote employees need secure access to HQ from their laptops over the Internet. Which VPN type?',['Remote-access VPN (for example TLS or IPsec client)','Site-to-site IPsec VPN','GRE tunnel without encryption','MPLS L3VPN'],'Remote-access VPNs connect individual clients. Site-to-site VPNs join whole networks through gateway devices.'],
+['sec','Corporate Wi-Fi must authenticate each user against Active Directory. Which setup?',['WPA2 or WPA3-Enterprise with 802.1X and a RADIUS server','WPA2-Personal with a shared passphrase','Open SSID with a captive portal only','WEP with MAC filtering'],'Enterprise mode uses 802.1X/EAP: the AP or WLC is the authenticator and RADIUS is the authentication server that talks to the user directory.'],
+['sec','Where should you place a standard ACL that blocks one subnet from one server?',['As close to the destination as possible','As close to the source as possible','On the Internet edge','On every interface'],'Standard ACLs match only the source, so near the source they would block that subnet from everything. Extended ACLs go near the source.'],
+['sec','Which describes 802.1X roles?',['Supplicant is the client, authenticator is the switch or WLC, authentication server is RADIUS','Supplicant is RADIUS, authenticator is the client','The switch is the authentication server','The client is the authenticator'],'The supplicant asks for access, the authenticator (switch port or WLC) relays EAP, and the authentication server decides.'],
+
+['au','In controller-based networking, what does the northbound API connect?',['The controller to applications and scripts, usually with REST','The controller to switches, using OpenFlow','Two controllers in a cluster','The data plane to the control plane inside one switch'],'Northbound APIs face apps and admins (REST/JSON). Southbound APIs face devices: OpenFlow, NETCONF, RESTCONF, SSH/CLI.'],
+['au','A script must add a new VLAN through a REST API. Which HTTP method?',['POST','GET','DELETE','HEAD'],'CRUD maps to REST: Create = POST, Read = GET, Update = PUT or PATCH, Delete = DELETE. A successful create often returns 201 Created.'],
+['au','Your API call returns HTTP 401. What does it mean?',['Unauthorized: missing or invalid credentials or token','The resource was not found','The server had an internal error','The request succeeded'],'2xx success (200 OK, 201 Created), 4xx client errors (400 bad request, 401 unauthorized, 403 forbidden, 404 not found), 5xx server errors.'],
+['au','Which snippet is valid JSON?',['{"vlan": 10, "name": "Sales", "ports": ["Gi1/0/1"]}','{vlan: 10, name: "Sales"}',"{'vlan': 10, 'name': 'Sales'}",'{"vlan": 10, "name": "Sales",}'],'JSON keys and strings use double quotes, values are separated by commas, and no trailing comma is allowed. Arrays use [ ], objects use { }.'],
+['au','You want an agentless tool that pushes config over SSH using YAML playbooks. Which one?',['Ansible','Puppet','Chef','SaltStack with minions'],'Ansible is agentless and push-based, using YAML playbooks. Puppet (manifests) and Chef (Ruby recipes) traditionally use agents that pull config.'],
+['au','Which plane builds the OSPF routing table on a router?',['Control plane','Data plane','Management plane','Forwarding plane'],'The control plane runs protocols and builds tables. The data plane forwards packets with them. The management plane is SSH, SNMP and the like.'],
+['au','In Cisco SD-Access, what encapsulates traffic in the overlay fabric?',['VXLAN','GRE','IPsec','MPLS'],'SD-Access uses VXLAN for the data plane and LISP for the control plane, over an IP underlay.'],
+['au','Compared with box-by-box CLI, what does Catalyst Center (DNA Center) add?',['Central, intent-based policy and automation pushed to many devices','Faster forwarding in the data plane','No need for an IP underlay','It replaces routing protocols'],'Controller-based management lets you state intent once and push consistent config, with assurance and analytics, instead of configuring each device by hand.'],
+['au','NETCONF talks to the router on which port, with which encoding?',['TCP 830 over SSH, with XML','TCP 443 over HTTPS, with JSON only','UDP 161, with ASN.1','TCP 23, with plain text'],'NETCONF runs over SSH on 830 with XML and YANG models. RESTCONF runs over HTTPS and can use JSON or XML.'],
+['au','In this JSON, what type is the value of "interfaces"?',['An array of objects','An object of strings','A string','A Boolean'],'Square brackets hold an array; each { } inside it is an object with key-value pairs.','{"device":"R1","interfaces":[{"name":"Gi0/0","up":true},{"name":"Gi0/1","up":false}]}'],
+['au','An AI agent in the NOC can run show commands, read the output and propose a config fix for approval. What makes it “agentic” rather than plain generative AI?',['It plans and takes multi-step actions with tools, within the permissions it is given','It only writes text in reply to one prompt','It needs no human oversight','It is trained only on routing tables'],'Generative AI produces content from a prompt. Agentic AI pursues a goal by choosing and running tools over several steps, which is why guardrails and approvals matter.'],
+['au','Which prompt gets the most useful troubleshooting help from a generative AI tool?',['“OSPF on R1 Gi0/0 to R2 is stuck in EXSTART. Here is show ip ospf neighbor and the interface config. List likely causes in order and the command to check each.”','“Fix my network.”','“What is OSPF?”','“Tell me everything about routing.”'],'Good prompts give context, the exact symptom, the evidence and the output format you want. Never paste secrets such as passwords or keys.'],
+['au','A machine-learning system learns normal traffic for each site and alerts when one deviates. What is this?',['Anomaly detection against a learned baseline','A static threshold alarm','Port mirroring','A routing protocol'],'Predictive and ML-based tools learn a baseline and flag what falls outside it, catching problems that fixed thresholds miss.']
+];
+
+S.forEach(s=>{s[0]=OLD[s[0]]||s[0]});
+S.push(
+['ai','An Ansible playbook must push “ip ssh version 2” to 40 IOS routers. Which module?',['cisco.ios.ios_config','cisco.ios.ios_command','ansible.builtin.ping','cisco.ios.ios_facts'],'ios_config changes configuration (and only changes what differs). ios_command runs exec commands such as show, and ios_facts gathers device information.','- name: Harden SSH\n  hosts: routers\n  gather_facts: no\n  tasks:\n    - name: SSH v2 only\n      cisco.ios.ios_config:\n        lines:\n          - ip ssh version 2'],
+['ai','You run the same Ansible playbook twice. The second run reports changed=0. What property is this?',['Idempotency: it only changes what is not already in the desired state','A failed run','Ansible skipped the hosts','The playbook ran in check mode'],'Idempotent tasks describe the end state, so repeating them is safe and makes no further changes.'],
+['ai','How does Ansible usually reach Cisco IOS devices?',['Over SSH with no agent installed (network_cli connection)','Through a Puppet agent on each router','Over SNMP traps','Through a Chef client'],'Ansible is agentless and push-based. For network devices it uses connections such as ansible.netcommon.network_cli over SSH, with hosts listed in an inventory file.'],
+['ai','Which is valid YAML for a list of VLAN IDs?',['vlans:\n  - 10\n  - 20\n  - 30','vlans: (10, 20, 30)','vlans = [10; 20; 30]','<vlans>10,20,30</vlans>'],'YAML uses indentation and a dash for each list item (inline [10, 20, 30] also works). Tabs are not allowed for indentation.'],
+['ai','The SNMP manager wants a router\'s interface counters. What identifies each value it asks for?',['An OID defined in a MIB','A syslog facility','A NetFlow record','A DSCP value'],'Every SNMP variable has an object identifier (OID) organised in a MIB tree. The manager does a GET for that OID on UDP 161.'],
+['ai','Which SNMP message is sent by the agent and must be acknowledged by the manager?',['Inform','Trap','Get','Set'],'Traps are fire-and-forget. Informs are acknowledged and resent if lost. Get and Set are sent by the manager.'],
+['ai','Which SNMPv3 security level gives authentication but no encryption?',['authNoPriv','noAuthNoPriv','authPriv','community'],'noAuthNoPriv: username only. authNoPriv: hashed authentication. authPriv: authentication plus encryption. Community strings belong to v1 and v2c.'],
+['ai','Branch switches and APs are configured from a vendor web dashboard over the Internet, with no on-site controller. Which management approach is this?',['Cloud-managed networking','Traditional device-by-device CLI','On-premises controller-based','Out-of-band console management'],'Cloud-managed platforms (Meraki is the Cisco example) push config and collect telemetry from a cloud dashboard. On-prem controllers such as Catalyst Center do the same from your own data centre.'],
+['ai','A generative AI tool suggests a command your IOS version does not accept. What is the right habit?',['Treat AI output as a draft: check it against documentation or a lab before production','Paste it into production and see','Assume the router is broken','Ask the tool again until it agrees with itself'],'AI tools can be confidently wrong (hallucinate). Verify syntax and impact, use change control, and keep a rollback plan.'],
+['ai','Before pasting a running-config into a public AI chatbot, what should you do?',['Remove passwords, keys, SNMP communities and public IPs first','Nothing, configs are not sensitive','Convert it to JSON','Compress it'],'Configs hold secrets and topology details. Sanitize them, and follow your company\'s AI data policy.'],
+['ai','Which command shows the syslog messages held in the router\'s own memory?',['show logging','show syslog server','debug logging','show history'],'“logging buffered” keeps messages in RAM, and “show logging” displays them along with the logging settings.'],
+['infra','A brand-new laptop plugged in at home gets 192.168.1.23 with mask 255.255.255.0 and gateway 192.168.1.1. What is the gateway for?',['Reaching any address outside 192.168.1.0/24','Giving the laptop its IP address','Translating names to addresses','Connecting devices in the same subnet to each other'],'Hosts send traffic for other subnets to their default gateway, the local router. Same-subnet traffic goes directly. DHCP hands out addresses and DNS resolves names.'],
+['infra','Which OSI layer uses MAC addresses to deliver frames on the local network?',['Layer 2, data link','Layer 3, network','Layer 4, transport','Layer 1, physical'],'Layer 2 uses MAC addresses within a LAN (switches). Layer 3 uses IP addresses across networks (routers). Layer 4 uses ports (TCP/UDP).'],
+['infra','Which protocol finds the MAC address that belongs to a known IPv4 address on the same subnet?',['ARP','DNS','DHCP','ICMP'],'ARP broadcasts “who has 10.1.1.5?” and the owner replies with its MAC. IPv6 does the same job with Neighbor Discovery.'],
+['infra','A company lets its suppliers log in to check order status, and nothing else internal. What is that?',['An extranet','An intranet','A peer-to-peer network','A WAN'],'An extranet gives outsiders controlled access to a slice of internal resources. An intranet is for staff only.','','u0-1'],
+['infra','A PC must reach a server in a different IP network. Which device decides where the packet goes next?',['A router, using the destination IP address','The access switch, using MAC addresses','The PC\'s network card','The access point'],'Moving between networks is a Layer 3 decision, made by routers with their routing tables.','','u0-1'],
+['infra','A second internet link and router are added so staff stay online if one fails. Which network quality improves?',['Fault tolerance','Scalability','Quality of service','Security'],'Redundant paths and devices that keep service running after a failure are fault tolerance.','','u0-1'],
+['infra','After a power cut, a switch came back without the changes made this morning. Why?',['They were never copied from running-config to startup-config','The IOS image was corrupted','The VLAN database was erased','Someone typed enable secret'],'Changes live in RAM (running-config) until saved to NVRAM with copy running-config startup-config or write memory.','','u0-2'],
+['infra','Switch S1 answers pings from its own subnet but not from other subnets, although routing works. What is missing on S1?',['ip default-gateway','enable secret','no shutdown on vlan 1','a console password'],'A Layer 2 switch needs ip default-gateway to send replies off its subnet. If vlan 1 were down, local pings would fail too.','','u0-2'],
+['infra','Both enable password and enable secret are set, with different values. Which one does IOS ask for?',['The enable secret','The enable password','Either one','Neither, until service password-encryption is set'],'enable secret overrides enable password, and is stored as a proper hash.','','u0-2'],
+['infra','The prompt reads R1(config-line)#. What can you configure here?',['Console or vty line settings such as password and login','Interface IP addresses','The hostname','Routing protocols'],'(config-line)# is line configuration, reached with line console 0 or line vty 0 4.','','u0-2'],
+['infra','What is the PDU called at the network layer?',['Packet','Frame','Segment','Bits'],'Data (application), segment (transport), packet (network), frame (data link), bits (physical).','','u0-3'],
+['infra','A packet goes from PC A through routers R1 and R2 to Server B. On arrival, which source MAC does the frame carry?',['R2\'s interface facing Server B','PC A\'s MAC','R1\'s MAC','Server B\'s MAC'],'Each router builds a new frame for the next link. MACs change every hop; IP addresses do not.','','u0-3'],
+['infra','What is 11100000 in decimal?',['224','192','240','248'],'128 + 64 + 32 = 224, the mask octet for three network bits.','','u0-4'],
+['infra','A host is 10.20.30.40 with mask 255.255.0.0. What is its network address?',['10.20.0.0','10.0.0.0','10.20.30.0','10.20.255.255'],'/16 keeps the first two octets and zeroes the rest.','','u0-4'],
+['infra','Which address tests a PC\'s own TCP/IP stack without using the network?',['127.0.0.1','169.254.0.1','0.0.0.0','255.255.255.255'],'127.0.0.0/8 is loopback: the device itself.','','u0-4'],
+['infra','With VLSM in 10.10.0.0/24, a /26 is placed at 10.10.0.0. Where does the next /27 start?',['10.10.0.64','10.10.0.32','10.10.0.60','10.10.0.128'],'The /26 covers .0 to .63, so the next block starts at .64, a valid /27 boundary.','','u1-2'],
+['infra','Are 10.1.1.60/26 and 10.1.1.70/26 on the same subnet?',['No: their networks are 10.1.1.0 and 10.1.1.64','Yes: they share the first three octets','Yes: /26 holds 62 hosts','Only if they use the same gateway'],'Block size 64: .0 to .63 and .64 to .127 are different subnets, so a router is needed between them.','','u1-2'],
+['infra','A subnet needs 500 hosts. What is the smallest prefix that fits?',['/23','/24','/22','/25'],'2^9 − 2 = 510, so 9 host bits: 32 − 9 = /23.','','u1-2'],
+['sw','A switch is set to cut-through switching. What is the trade-off compared with store-and-forward?',['Lower latency, but damaged frames may be forwarded because the FCS is not checked first','It checks every FCS and is slower','It floods every frame','It only works on fibre'],'Cut-through starts forwarding after reading the destination MAC. Store-and-forward checks the whole frame first.','','u1-1'],
+['infra','An Ethernet frame has EtherType 0x86DD. What does it carry?',['IPv6','IPv4','ARP','A VLAN tag'],'0x0800 is IPv4, 0x86DD IPv6, 0x0806 ARP, 0x8100 an 802.1Q tag.','','u1-1'],
+['infra','Which TCP mechanism lets a busy receiver slow a fast sender down?',['Windowing (flow control)','The three-way handshake','Port numbers','The checksum'],'The receiver advertises a window size, the amount it can accept before the next ACK.','','u1-4'],
+['infra','A client opens a connection to a web server. Which source port is it likely to use?',['A random ephemeral port such as 52811','443','80','22'],'Servers listen on well-known ports; clients use temporary high-numbered ports.','','u1-4'],
+['infra','In a spine-leaf data centre, which connections exist?',['Every leaf connects to every spine; leaves never connect to leaves','Spines connect to each other in a ring','Servers connect to spines','Each leaf connects to one spine'],'That rule makes every server-to-server path the same length: leaf, spine, leaf.','','u1-5'],
+['infra','Two customers both use 10.0.0.0/24. Which feature lets one router keep them separate?',['VRFs','Containers','Spanning tree','A Type 2 hypervisor'],'Each VRF has its own routing table, so overlapping addresses never meet.','','u1-5']
+);
+
+/* ---------- state ---------- */
+const KEY='ccna-night-shift-v1';
+let save={dom:{},best:0,shifts:0};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.dom)save=s}catch(e){}
+for(const k in OLD){const x=save.dom[k];if(x){const n=OLD[k];save.dom[n]=save.dom[n]||{s:0,r:0};save.dom[n].s+=x.s;save.dom[n].r+=x.r;delete save.dom[k]}}
+for(const k of DK)save.dom[k]=save.dom[k]||{s:0,r:0};
+let diff=save.diff||'rookie';
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+const acc=k=>{const x=save.dom[k];return x.s?x.r/x.s:null};
+
+const used=new Set();
+function scenario(d){
+ let pool=S.map((s,i)=>i).filter(i=>S[i][0]===d&&!used.has(i));
+ if(!pool.length){S.forEach((s,i)=>{if(s[0]===d)used.delete(i)});pool=S.map((s,i)=>i).filter(i=>S[i][0]===d)}
+ const i=pick(pool);used.add(i);const s=S[i];
+ return T(d,'Ticket',s[1],s[2],s[3],s[4]||'',false);
+}
+/* links from tickets back to course lessons */
+const KREF={'Subnetting':'u1-2','IPv6 addressing':'u1-3','Switch forwarding':'u1-1'};
+const QREF=[[/169\.254|APIPA|RFC 1918|private RFC/i,'u0-4'],[/IPv6|FE80|FF02|SLAAC|EUI/i,'u1-3'],[/duplex|collision|fiber|fibre|copper|10GBASE|up\/down|single-mode/i,'u1-1'],[/UDP|TCP|voice calls/i,'u1-4'],[/hypervisor|cloud|SaaS|collapsed|three-tier|spine|2\.4 GHz|wireless survey|broadcast and collision/i,'u1-5'],[/OSI|MAC addresses to deliver|ARP|gateway for/i,'u0-3']];
+const QL=new Map(S.filter(s=>s[5]).map(s=>[s[1],s[5]]));
+const lref=t=>KREF[t.kind]||QL.get(t.q)||(t.kind==='Ticket'?(QREF.find(r=>r[0].test(t.q))||[])[1]:null)||null;
+const UNIT={u0:{name:'Unit 0',gen:[gSubnet],ok:l=>l&&l.startsWith('u0')},u1:{name:'Unit 1',gen:[gSubnet,gSubnet,gV6,gMac],ok:(l,d)=>(l&&l.startsWith('u1'))||d==='infra'}};
+function unitTicket(u){
+ const U=UNIT[u];if(Math.random()<.5)return pick(U.gen)();
+ let pool=S.map((s,i)=>i).filter(i=>U.ok(lref({kind:'Ticket',q:S[i][1]}),S[i][0])&&!used.has(i));
+ if(!pool.length){used.clear();pool=S.map((s,i)=>i).filter(i=>U.ok(lref({kind:'Ticket',q:S[i][1]}),S[i][0]))}
+ const i=pick(pool);used.add(i);const s=S[i];return T(s[0],'Ticket',s[1],s[2],s[3],s[4]||'',false);
+}
+function ticket(d){
+ const g=GEN[d];
+ if(g&&Math.random()<.5)return pick(g)();
+ return scenario(d);
+}
+function pickDom(){
+ const w=DK.map(k=>{const a=acc(k);return D[k].w*(1.6-(a==null||save.dom[k].s<3?.6:a))});
+ let r=Math.random()*w.reduce((a,b)=>a+b),i=0;while(r>w[i]){r-=w[i];i++}return DK[i];
+}
+
+let run=null;
+function newRun(dom,unit){
+ const n=dom||unit?10:12;
+ const tk=[];for(let i=0;i<n;i++){const t=unit?unitTicket(unit):ticket(dom||pickDom());t.o=shuf(t.o.map((x,j)=>({x,c:j===0})));tk.push(t)}
+ run={dom:dom||null,unit:unit||null,tk,i:0,lives:dom?null:(diff==='rookie'?5:3),max:diff==='rookie'?5:3,hint:false,score:0,streak:0,best:0,log:[],answered:false};
+ show('play');render();
+}
+
+/* ---------- render ---------- */
+function show(id){for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id);$('hud').hidden=id!=='play';window.scrollTo(0,0)}
+function hud(){
+ $('hT').textContent=`${Math.min(run.i+1,run.tk.length)}/${run.tk.length}`;
+ $('hS').textContent=run.score;$('hK').textContent=run.streak;
+ $('hU').innerHTML=run.lives==null?'Practice drill':'Uplinks'+Array.from({length:run.max||3},(_,i)=>i).map(i=>`<i class="${i<run.lives?'':'off'}"></i>`).join('');
+}
+function render(){
+ const t=run.tk[run.i];run.answered=false;
+ $('tg').textContent=`${t.kind} · ${D[t.d].n}`;
+ $('qq').textContent=t.q;
+ $('qc').innerHTML=t.cli?`<pre>${esc(t.cli)}</pre>`:'';
+ $('op').innerHTML=t.o.map((o,i)=>`<button class="opt${t.mono?' mono':''}" data-i="${i}"><kbd>${i+1}</kbd><span>${esc(o.x)}</span></button>`).join('');
+ $('fb').className='fb';run.hint=false;
+ const p=PR[t.kind];
+ $('hb').hidden=diff!=='rookie';$('hb').disabled=false;
+ $('hb').textContent=p?'Show me how':'Remove two wrong answers';
+ $('hp').className='hint';$('hp').innerHTML='';
+ hud();
+}
+function hint(){
+ const t=run.tk[run.i];if(run.answered||run.hint)return;run.hint=true;$('hb').disabled=true;
+ const p=PR[t.kind];
+ if(p){$('hp').innerHTML=`<b>${esc(p[0])}</b><br>${esc(p[1])}`;$('hp').className='hint on'}
+ else{let n=0;[...$('op').children].forEach((b,j)=>{if(!t.o[j].c&&n<2){b.disabled=true;b.style.opacity=.35;n++}})}
+}
+function answer(i){
+ if(run.answered)return;run.answered=true;
+ const t=run.tk[run.i],ok=t.o[i].c;
+ $('hb').disabled=true;[...$('op').children].forEach((b,j)=>{b.disabled=true;b.style.opacity='';if(t.o[j].c)b.classList.add('ok');else if(j===i)b.classList.add('bad')});
+ save.dom[t.d].s++;if(ok)save.dom[t.d].r++;persist();
+ run.log.push({d:t.d,ok,q:t.q,a:t.o.find(o=>o.c).x,e:t.e,l:lref(t)});
+ if(ok){run.streak++;run.best=Math.max(run.best,run.streak);run.score+=Math.round((100+Math.min(run.streak-1,5)*20)*(run.hint?.5:1));fly()}
+ else{run.streak=0;if(run.lives!=null)run.lives--;burst()}
+ $('fh').textContent=ok?pick(['Ticket closed','Resolved','Nice catch','Packets flowing']):(run.lives===0?'Last uplink down':'Not quite');
+ $('fe').textContent=t.e;
+ $('fb').className='fb on'+(ok?'':' badfb');
+ $('nx').textContent=(run.lives===0||run.i===run.tk.length-1)?'End shift':'Next ticket';
+ hud();$('nx').focus({preventScroll:true});
+ $('fb').scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function next(){
+ if(!run.answered)return;
+ if(run.lives===0||run.i>=run.tk.length-1)return finish();
+ run.i++;render();window.scrollTo({top:0,behavior:'smooth'});
+}
+let run0unit=null;
+function finish(){
+ run0unit=run.unit;
+ const n=run.log.length,r=run.log.filter(l=>l.ok).length,p=n?Math.round(100*r/n):0;
+ if(!run.dom){save.shifts++;save.best=Math.max(save.best,run.score);persist()}
+ const rank=diff==='rookie'&&p>=85&&!run.dom?'Ready for Pro mode':p>=90?'CCNA ready':p>=75?'Network associate':p>=55?'NOC technician':'Intern on probation';
+ $('eh').textContent=run.lives===0?'The network went dark':run.unit?`${UNIT[run.unit].name} shift: ${rank}`:rank;
+ $('ep').textContent=run.lives===0?`You closed ${r} of ${n} tickets before your last uplink failed. Read the misses below, then go again.`:`${r} of ${n} tickets right. ${p>=80?'Push the weakest bar below toward the top.':'The review below shows the rule behind each miss.'}`;
+ $('es').innerHTML=[[run.score,'Score'],[p+'%','Accuracy'],[run.best,'Best streak']].map(s=>`<div class="stat"><b>${s[0]}</b><small>${s[1]}</small></div>`).join('');
+ const by=DK.map(k=>{const L=run.log.filter(l=>l.d===k);return [k,L.length,L.filter(l=>l.ok).length]}).filter(x=>x[1]);
+ $('er').innerHTML=by.map(([k,t,c])=>`<div class="row"><span>${D[k].n}</span><div class="bar"><i style="width:${100*c/t}%;background:${c/t<.6?'var(--mg)':'var(--aq)'}"></i></div><em>${c}/${t}</em></div>`).join('');
+ const miss=run.log.filter(l=>!l.ok);
+ $('em').innerHTML=miss.length?`<h2 style="margin-top:24px">Review your misses</h2>`+miss.map(m=>`<details class="miss card"><summary>${esc(m.q)}</summary><p><b>Answer:</b> ${esc(m.a)}</p><p class="sub" style="font-size:15px">${esc(m.e)}</p>${m.l?`<p><a href="index.html#l-${m.l}">Review the lesson that teaches this</a></p>`:''}</details>`).join(''):'<p class="sub" style="margin-top:20px">No misses this shift.</p>';
+ run=null;show('end');board();
+}
+function board(){
+ $('doms').innerHTML=DK.map(k=>{const a=acc(k),x=save.dom[k];return `<button class="dom" data-d="${k}"><b>${D[k].n}</b><small>${x.s?`${Math.round(a*100)}% of ${x.s} answered`:'Not tried yet'} · ${D[k].w}% of the exam</small><div class="bar"><i style="width:${a==null?0:a*100}%;background:${a!=null&&a<.6?'var(--mg)':'var(--aq)'}"></i></div></button>`}).join('');
+ for(const b of document.querySelectorAll('.seg button'))b.setAttribute('aria-pressed',b.dataset.v===diff);
+ $('basics').innerHTML=Object.values(PR).map(p=>`<details class="miss card"><summary>${esc(p[0])}</summary><p style="margin:0">${esc(p[1])}</p></details>`).join('');
+ $('best').textContent=save.shifts?`Best shift score ${save.best} over ${save.shifts} shift${save.shifts>1?'s':''}. Tickets lean toward your weakest domains.`:'Tickets lean toward the domains where you miss the most.';
+}
+
+/* ---------- scene animation ---------- */
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const path=[[92,120],[190,120],[270,120],[330,120],[400,120],[440,120],[560,120],[600,120],[670,120],[712,120]];
+let anim=0;
+function fly(){
+ const pk=$('pk');if(reduce){return}
+ cancelAnimationFrame(anim);const t0=performance.now(),dur=1100;
+ const seg=[];let L=0;for(let i=1;i<path.length;i++){const d=Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);seg.push(d);L+=d}
+ const step=now=>{const f=Math.min(1,(now-t0)/dur);let d=f*L,i=0;while(i<seg.length-1&&d>seg[i]){d-=seg[i];i++}
+  const a=path[i],b=path[i+1],u=seg[i]?d/seg[i]:0;pk.setAttribute('cx',a[0]+(b[0]-a[0])*u);pk.setAttribute('cy',a[1]+(b[1]-a[1])*u);pk.setAttribute('opacity',f<1?1:0);
+  if(f<1)anim=requestAnimationFrame(step)};
+ anim=requestAnimationFrame(step);
+}
+function burst(){
+ const l=$('l'+ri(1,3)),sx=$('sx');
+ l.setAttribute('stroke','#ff4f8b');sx.textContent='Link down';sx.setAttribute('opacity',1);
+ setTimeout(()=>{l.setAttribute('stroke','#3fd0e0');sx.setAttribute('opacity',0)},1200);
+}
+
+/* ---------- events ---------- */
+$('go').onclick=()=>newRun(null);
+$('again').onclick=()=>newRun(null,run0unit);
+$('home2').onclick=()=>show('home');
+$('doms').onclick=e=>{const b=e.target.closest('.dom');if(b)newRun(b.dataset.d)};
+$('op').onclick=e=>{const b=e.target.closest('.opt');if(b)answer(+b.dataset.i)};
+$('nx').onclick=next;
+$('hb').onclick=hint;
+document.querySelector('.seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;diff=b.dataset.v;save.diff=diff;persist();board()};
+addEventListener('keydown',e=>{
+ if(!run||!$('play').classList.contains('on'))return;
+ const n=+e.key;if(n>=1&&n<=run.tk[run.i].o.length&&!run.answered){answer(n-1);e.preventDefault()}
+ else if(e.key==='Enter'&&run.answered&&document.activeElement!==$('nx')){next();e.preventDefault()}
+});
+
+function start(data){
+ board();
+ const um=/^#unit-(u\d)$/.exec(location.hash);if(um&&UNIT[um[1]]&&!(data&&data.run)){newRun(null,um[1]);return}
+ if(data&&data.run&&data.run.tk){run=data.run;show('play');const a=run.answered;render();if(a){run.answered=false}}
+}
+window.claude?.hot?.snapshot?.(()=>({run}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+window.__test={gLog,PR,gSubnet,gRoute,gAD,gWild,gMac,gAcl,gV6,S,v6c};
+}
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>
+</body>
+</html>

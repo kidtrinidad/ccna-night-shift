@@ -1,0 +1,135 @@
+<h1>Network designs, wireless and virtualization</h1>
+<p class="lead">Now you know how the pieces work. This lesson zooms out to how real networks are laid out: campus tiers, data-centre spine-leaf, WAN shapes, the cloud, and the virtual machines, containers and VRFs that now carry much of the traffic. It finishes with the radio basics behind Wi-Fi.</p>
+
+<h2>Campus design: tiers with a purpose</h2>
+<p>A campus network (offices, schools, hospitals) is built in layers so that it scales, fails gracefully and is easy to troubleshoot. Cisco’s classic model has three tiers:</p>
+<figure class="fig">
+<svg viewBox="0 0 640 250" role="img" aria-label="Three-tier campus: two core switches at the top, two distribution switches below each connected to both cores, and four access switches each connected to both distribution switches, with PCs and access points at the bottom.">
+<g stroke="#3fd0e0" stroke-width="2.5" fill="none">
+<path d="M250 45L470 45"/><path d="M250 45L200 120M250 45L440 120M470 45L200 120M470 45L440 120"/>
+<path d="M200 120L90 200M200 120L240 200M200 120L380 200M200 120L530 200M440 120L90 200M440 120L240 200M440 120L380 200M440 120L530 200" stroke="#1d4f5d"/>
+</g>
+<g font-family="IBM Plex Sans" font-size="13" text-anchor="middle">
+<rect x="210" y="30" width="80" height="30" rx="5" fill="#ff8fb3"/><text x="250" y="50" fill="#06222a" font-weight="700">Core 1</text>
+<rect x="430" y="30" width="80" height="30" rx="5" fill="#ff8fb3"/><text x="470" y="50" fill="#06222a" font-weight="700">Core 2</text>
+<rect x="160" y="105" width="80" height="30" rx="5" fill="#ffd23f"/><text x="200" y="125" fill="#2a2200" font-weight="700">Dist 1</text>
+<rect x="400" y="105" width="80" height="30" rx="5" fill="#ffd23f"/><text x="440" y="125" fill="#2a2200" font-weight="700">Dist 2</text>
+<g fill="#1b8fa0"><rect x="55" y="190" width="70" height="26" rx="4"/><rect x="205" y="190" width="70" height="26" rx="4"/><rect x="345" y="190" width="70" height="26" rx="4"/><rect x="495" y="190" width="70" height="26" rx="4"/></g>
+<g fill="#06222a" font-weight="700"><text x="90" y="208">Access</text><text x="240" y="208">Access</text><text x="380" y="208">Access</text><text x="530" y="208">Access</text></g>
+<text x="320" y="240" fill="#9cc3c9">PCs, phones, printers and access points plug into the access layer</text>
+<text x="590" y="50" fill="#9cc3c9">Fast transport</text><text x="590" y="125" fill="#9cc3c9">Policy, routing</text>
+</g></svg>
+<figcaption>Every lower-tier switch connects to two switches above it, so one failure never isolates a group of users.</figcaption>
+</figure>
+<ul>
+<li><b>Access layer</b>: where users and devices connect. Features: many ports, PoE for phones, cameras and APs, VLAN assignment, port security, 802.1X, QoS marking.</li>
+<li><b>Distribution layer</b>: aggregates access switches, usually per building. It is the boundary between Layer 2 and Layer 3: inter-VLAN routing, first-hop redundancy (HSRP), access control lists, route summarization. Redundant pairs.</li>
+<li><b>Core layer</b>: the high-speed backbone joining distribution blocks, data centre and WAN edge. Its only job is to move traffic fast and reliably, so no heavy policy here. Redundant and simple.</li>
+</ul>
+<p>Smaller sites merge core and distribution into one redundant pair, a <b>two-tier or collapsed core</b> design. It saves money and still keeps the access layer separate.</p>
+
+<div class="kc" data-a="1"><p>In a three-tier campus, where should inter-VLAN routing and most access control lists normally live?</p><ol><li>Access layer</li><li>Distribution layer</li><li>Core layer</li><li>On the users’ PCs</li></ol><p class="why">Distribution is the policy and Layer 3 boundary for the access switches below it. The core stays fast and simple.</p></div>
+
+<h2>Data centres: spine-leaf</h2>
+<p>Traditional tiers were built for traffic going north–south, between users and servers. Modern applications are made of many servers talking to each other (east–west traffic). Data centres therefore use <b>spine-leaf</b>:</p>
+<ul>
+<li>Servers connect only to <b>leaf</b> switches.</li>
+<li>Every leaf connects to every <b>spine</b> switch. Spines never connect to each other, and leaves never connect to each other.</li>
+<li>So any server reaches any other in exactly the same number of hops (leaf, spine, leaf): predictable latency, with many equal paths used at once (ECMP).</li>
+<li>Need more capacity? Add a spine. More ports? Add a leaf.</li>
+</ul>
+
+<h2>WAN shapes and links</h2>
+<p>Sites connect to each other in a few typical topologies:</p>
+<ul>
+<li><b>Point-to-point</b>: two sites, one link.</li>
+<li><b>Hub-and-spoke</b>: branches (spokes) connect to a central site (hub). Cheap and simple; branch-to-branch traffic passes through the hub, and the hub is a single point of failure unless doubled.</li>
+<li><b>Full mesh</b>: every site connects to every other. Most resilient and most expensive (n(n−1)/2 links). <b>Partial mesh</b> connects only the important pairs.</li>
+<li><b>Single-homed, dual-homed, multihomed</b>: one link to one provider, two links to one provider, or links to several providers, in increasing resilience.</li>
+</ul>
+<p>What runs over those links:</p>
+<ul>
+<li><b>Leased line / dedicated circuit</b>: private, fixed bandwidth, expensive.</li>
+<li><b>MPLS VPN</b>: the provider’s private network carries your traffic between sites with service guarantees.</li>
+<li><b>Metro Ethernet</b>: Ethernet handed off by a provider across a city.</li>
+<li><b>Internet VPN</b>: encrypted tunnels (IPsec) over ordinary broadband. Cheap and flexible; no guaranteed quality.</li>
+<li><b>SD-WAN</b>: a controller manages several links per site (MPLS, broadband, 5G) and steers each application over the best path at that moment. Now the most common choice for new branch networks.</li>
+</ul>
+<p><b>SOHO</b> (small office, home office) networks usually rely on one all-in-one router with a built-in switch, Wi-Fi and firewall, on a cable, fibre, DSL or cellular link.</p>
+
+<div class="kc" data-a="0"><p>A retailer has 200 stores. Store-to-store traffic is rare; almost everything goes to the head office and the cloud. Which WAN topology is the natural fit?</p><ol><li>Hub-and-spoke, with a redundant hub</li><li>Full mesh</li><li>Point-to-point between every pair of stores</li><li>A single shared LAN</li></ol><p class="why">Traffic flows to the centre, so hub-and-spoke fits. A full mesh of 200 sites would need 19,900 links.</p></div>
+
+<h2>The cloud</h2>
+<p>The cloud is someone else’s data centre, rented on demand and managed through a web portal or API. NIST’s definition lists its features: on-demand self-service, broad network access, resource pooling, rapid elasticity and measured service (you pay for what you use).</p>
+<div class="tbl"><table>
+<tr><th>Service model</th><th>You get</th><th>You still manage</th><th>Example</th></tr>
+<tr><td>IaaS</td><td>Virtual machines, storage, networks</td><td>Operating system, apps, data, security settings</td><td>A Linux VM in AWS or Azure</td></tr>
+<tr><td>PaaS</td><td>A platform to run your code</td><td>Your app and data</td><td>Managed databases, app hosting</td></tr>
+<tr><td>SaaS</td><td>A finished application</td><td>Users and data</td><td>Microsoft 365, Webex, Salesforce</td></tr>
+</table></div>
+<p>Deployment models: <b>public</b> (shared provider infrastructure), <b>private</b> (dedicated to one organization, on site or hosted), <b>hybrid</b> (both, connected), and <b>community</b> (shared by organizations with similar needs). For network engineers, the cloud means more traffic leaves for the internet, so WAN and internet links, VPNs to cloud providers and security at the edge matter more than ever.</p>
+
+<h2>Virtualization: many systems on one box</h2>
+<p>A <b>hypervisor</b> lets one physical server run many <b>virtual machines (VMs)</b>, each with its own operating system, sharing the CPU, memory and network cards.</p>
+<ul>
+<li><b>Type 1 (bare metal)</b>: the hypervisor runs directly on the hardware. VMware ESXi, Microsoft Hyper-V, KVM. Used in data centres.</li>
+<li><b>Type 2 (hosted)</b>: runs as an app on a normal OS. VirtualBox, VMware Workstation. Used on laptops for labs.</li>
+</ul>
+<p>Inside the host, a <b>virtual switch</b> connects VMs to each other and to the physical NICs, with VLANs and policies just like a physical switch. That means some “network” is now inside servers, which network engineers must understand.</p>
+<p><b>Containers</b> (Docker, run at scale by Kubernetes) go further: instead of a whole OS per workload, many isolated applications share the host’s kernel. They start in seconds and use far less memory than VMs. Modern apps are often hundreds of containers talking over virtual networks.</p>
+<p><b>VRFs (Virtual Routing and Forwarding)</b> virtualize a router: one physical router holds several separate routing tables, so traffic in VRF “Guest” can never be routed to VRF “Corporate”, and the two can even reuse the same IP addresses. Providers use VRFs to keep customers apart; enterprises use them to separate guests, IoT or payment systems.</p>
+
+<div class="kc" data-a="2"><p>Which technology lets one router keep two customers’ traffic completely separate, even if both use 10.0.0.0/24?</p><ol><li>Containers</li><li>A Type 2 hypervisor</li><li>VRFs</li><li>Spine-leaf</li></ol><p class="why">Each VRF has its own routing table, so overlapping addresses in different VRFs never meet.</p></div>
+
+<h2>Wireless fundamentals</h2>
+<p>Wi-Fi is defined by IEEE 802.11. Clients and access points share radio channels and take turns (CSMA/CA, collision avoidance), so Wi-Fi is effectively half duplex and slows as more clients join.</p>
+
+<h3>Bands and channels</h3>
+<ul>
+<li><b>2.4 GHz</b>: longest range and best through walls, but crowded, with only three non-overlapping channels in North America: <b>1, 6 and 11</b>. Microwaves and Bluetooth add interference.</li>
+<li><b>5 GHz</b>: many more non-overlapping 20 MHz channels, faster, shorter range. Some channels require DFS (radar avoidance).</li>
+<li><b>6 GHz</b> (Wi-Fi 6E and 7): lots of clean spectrum, shortest range, newest devices only, WPA3 required.</li>
+</ul>
+<p>Neighbouring APs must use different non-overlapping channels, or they interfere with each other (co-channel interference). Wider channels (40, 80, 160 MHz) give more speed but leave fewer channels to go around.</p>
+
+<h3>Standards</h3>
+<div class="tbl"><table>
+<tr><th>Standard</th><th>Name</th><th>Bands</th></tr>
+<tr><td>802.11n</td><td>Wi-Fi 4</td><td>2.4 and 5 GHz</td></tr>
+<tr><td>802.11ac</td><td>Wi-Fi 5</td><td>5 GHz</td></tr>
+<tr><td>802.11ax</td><td>Wi-Fi 6 / 6E</td><td>2.4, 5 (and 6 GHz for 6E)</td></tr>
+<tr><td>802.11be</td><td>Wi-Fi 7</td><td>2.4, 5 and 6 GHz</td></tr>
+</table></div>
+
+<h3>The vocabulary</h3>
+<ul>
+<li><b>SSID</b>: the network name. One AP can broadcast several SSIDs, each mapped to a different VLAN (staff, guest).</li>
+<li><b>BSS</b>: one AP and its clients, identified by the AP radio’s MAC, the <b>BSSID</b>. <b>ESS</b>: several APs with the same SSID, so clients can <b>roam</b> between them.</li>
+<li><b>Ad hoc (IBSS)</b>: devices talking directly with no AP.</li>
+<li>Signal strength is measured in <b>dBm</b>: −30 is excellent, −67 is the usual target for voice, −80 is barely usable. Every 3 dB is double or half the power.</li>
+<li>Security: <b>WPA2</b> and <b>WPA3</b>, in Personal (shared passphrase) or Enterprise (802.1X with a RADIUS server) modes. WEP and TKIP are broken. Unit 2 and Unit 4 go deep on this, along with controllers (WLCs) and lightweight APs.</li>
+</ul>
+
+<div class="kc" data-a="3"><p>Three APs in an open office all use 2.4 GHz. Which channel plan avoids them interfering with each other?</p><ol><li>1, 2 and 3</li><li>All on channel 6</li><li>1, 5 and 9</li><li>1, 6 and 11</li></ol><p class="why">Only 1, 6 and 11 do not overlap in North America. Adjacent channels overlap and interfere.</p></div>
+
+<div class="tech"><b>On the job:</b> most “bad Wi-Fi” complaints come from poor channel planning, APs set to maximum power (which makes clients cling to far-away APs), or too few APs for the number of users. A free Wi-Fi analyzer app on your phone shows channel use and signal strength, and is often the first tool to reach for.</div>
+
+<section class="pt"><h3>Packet Tracer lab 1.5: SOHO wireless and a small campus</h3>
+<p><b>Part A, SOHO:</b></p>
+<ol>
+<li>Add a <b>WRT300N</b> (or Home Router) wireless router, a laptop and a smartphone. Connect a PC to one of its LAN ports.</li>
+<li>From the PC browser, open the router’s GUI at its default address (192.168.0.1, admin/admin), or use its Config tab. Change the SSID to <code>CCNA-Home</code>, security to <b>WPA2-Personal</b> with a passphrase, and set the 2.4 GHz channel to 6.</li>
+<li>On the laptop, swap its wired NIC for a wireless one (Physical tab, power off, swap module, power on), then join CCNA-Home with the passphrase from Desktop → PC Wireless. Do the same on the phone.</li>
+<li>Check that every device received an address from the router’s DHCP server, and ping between them.</li>
+</ol>
+<p><b>Part B, two-tier campus:</b></p>
+<ol>
+<li>Build a collapsed core with two 3650 multilayer switches (Core/Dist 1 and 2) linked to each other, and three 2960 access switches, each linked to <b>both</b> core switches.</li>
+<li>Add two PCs per access switch. Do not configure anything yet; just watch the link lights.</li>
+<li>Some access uplinks turn orange and stay orange. Why? (You will configure this properly in Unit 2.)</li>
+</ol>
+<details><summary>Explanation</summary>
+<p>Part A: devices receive 192.168.0.x addresses from the wireless router’s built-in DHCP server, and the router is their gateway. Part B: connecting each access switch to two core switches creates loops. Spanning tree detects them and puts one uplink per loop into blocking state (orange) to prevent a broadcast storm. If the active uplink fails, the blocked one takes over. That is redundancy and loop prevention working together, the topic of Unit 2.</p></details>
+</section>
+
+<div class="key"><b>Key takeaways.</b> Campus: access for devices, distribution for policy and routing, core for speed; collapsed core for smaller sites. Data centres use spine-leaf for east–west traffic. WANs are point-to-point, hub-and-spoke or mesh, over leased lines, MPLS, Metro Ethernet, internet VPN or SD-WAN. Know IaaS, PaaS, SaaS and public, private, hybrid. Type 1 hypervisors run on hardware; containers share a kernel; VRFs split one router into separate routing tables. Wi-Fi: 2.4 GHz channels 1, 6, 11; 5 and 6 GHz for capacity; SSID, BSS, ESS; WPA2 or WPA3.</div>

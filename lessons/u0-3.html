@@ -1,0 +1,116 @@
+<h1>Models, protocols and how data moves</h1>
+<p class="lead">Why does a frame have two kinds of address? Why does the MAC address change at every router while the IP address never does? This lesson answers those questions with the layered models. Once they click, troubleshooting turns from guessing into a checklist.</p>
+
+<h2>Why networks are built in layers</h2>
+<p>Sending a web page across the world involves dozens of problems: turning bits into light, finding the next device on a cable, finding a path across continents, re-sending lost pieces, and getting the data to the right application. No single protocol could solve them all. So the work is split into <b>layers</b>. Each layer solves one kind of problem, uses the layer below it, and serves the layer above it.</p>
+<p>Layering brings real benefits:</p>
+<ul>
+<li>Vendors can build one layer without caring about the others. Wi-Fi and Ethernet are different at the bottom, but the IP and TCP above them do not change.</li>
+<li>You can swap technology at one layer (copper to fibre, IPv4 to IPv6) without rewriting everything.</li>
+<li>Troubleshooting gets a structure: check layer 1, then 2, then 3, and so on.</li>
+</ul>
+
+<h2>The two models you must know</h2>
+<p>The <b>OSI model</b> has seven layers and is the vocabulary engineers use (“that’s a Layer 2 problem”). The <b>TCP/IP model</b> describes the protocols the internet actually runs. Learn how they line up.</p>
+<div class="tbl"><table>
+<tr><th>OSI layer</th><th>TCP/IP layer</th><th>Job</th><th>Examples</th><th>PDU</th></tr>
+<tr><td>7 Application</td><td rowspan="3">Application</td><td>Services the user’s software uses</td><td>HTTP, DNS, DHCP, SMTP, SSH</td><td rowspan="3">Data</td></tr>
+<tr><td>6 Presentation</td><td>Data format, encryption, compression</td><td>TLS, JPEG, UTF-8</td></tr>
+<tr><td>5 Session</td><td>Opening and managing conversations</td><td>(built into applications today)</td></tr>
+<tr><td>4 Transport</td><td>Transport</td><td>Application-to-application delivery, ports, reliability</td><td>TCP, UDP</td><td>Segment (TCP) / datagram (UDP)</td></tr>
+<tr><td>3 Network</td><td>Internet</td><td>Logical addressing and path selection across networks</td><td>IPv4, IPv6, ICMP, OSPF</td><td>Packet</td></tr>
+<tr><td>2 Data link</td><td rowspan="2">Network access (link)</td><td>Delivery to the next device on the same link, error detection</td><td>Ethernet, 802.11 Wi-Fi, ARP*</td><td>Frame</td></tr>
+<tr><td>1 Physical</td><td>Bits as signals on a medium</td><td>Cables, connectors, radio, voltages</td><td>Bits</td></tr>
+</table></div>
+<p class="sub">*ARP sits between layers 2 and 3. It uses Layer 2 broadcasts to discover Layer 2 addresses for Layer 3 addresses.</p>
+<p>A memory aid from Layer 7 down: <b>All People Seem To Need Data Processing</b>. From Layer 1 up: <b>Please Do Not Throw Sausage Pizza Away</b>.</p>
+
+<div class="kc" data-a="2"><p>A user can reach websites by IP address but not by name. At which layer is the problem most likely?</p><ol><li>Layer 1, physical</li><li>Layer 3, network</li><li>Layer 7, application (DNS)</li><li>Layer 2, data link</li></ol><p class="why">Reaching sites by IP proves layers 1 to 4 work. Turning names into addresses is DNS, an application-layer service.</p></div>
+
+<h2>Encapsulation: wrapping the data</h2>
+<p>As data goes down the stack on the sender, each layer adds its own header (and Ethernet adds a trailer). This is <b>encapsulation</b>. The receiver does the reverse, <b>de-encapsulation</b>: each layer reads and removes its header and hands the rest up. Every layer only reads its own header, which is how the layers stay independent.</p>
+<div data-demo="encap"></div>
+<p>Notice what each header carries. The transport header has <b>port numbers</b>, which say which application. The network header has <b>IP addresses</b>, which say which host, anywhere in the world. The data link header has <b>MAC addresses</b>, which say which device on this particular link.</p>
+
+<h2>Two kinds of address, two different jobs</h2>
+<p>This is the single most important idea in this lesson.</p>
+<ul>
+<li>A <b>MAC address</b> is 48 bits, written in hex like <code>00:1A:2B:3C:4D:5E</code> or Cisco-style <code>001a.2b3c.4d5e</code>. It is burned into the network card. The first half identifies the manufacturer (the OUI). It only matters on the <b>local link</b>: switches use it to deliver frames.</li>
+<li>An <b>IP address</b> is logical and assigned by you or DHCP. It has a network part and a host part, so routers can find the right network anywhere. It matters <b>end to end</b>.</li>
+</ul>
+<p>Think of shipping a parcel across the country. The address on the parcel (IP) stays the same the whole way. But each truck driver gets a different instruction for the next leg: “take this to the Denver depot” (MAC). At every depot the parcel gets a new delivery slip for the next truck.</p>
+
+<figure class="fig">
+<svg viewBox="0 0 640 230" role="img" aria-label="PC A sends to server B through routers R1 and R2. Source and destination IP stay the same on all three links, while MAC addresses change on each link.">
+<g font-family="IBM Plex Sans" font-size="13" fill="#e9f7f8" text-anchor="middle">
+<path d="M60 60H580" stroke="#3fd0e0" stroke-width="4"/>
+<rect x="25" y="42" width="70" height="36" rx="4" fill="#2a6475"/><text x="60" y="65">PC A</text>
+<ellipse cx="240" cy="60" rx="38" ry="15" fill="#1b8fa0"/><text x="240" y="65" fill="#06222a" font-weight="700">R1</text>
+<ellipse cx="400" cy="60" rx="38" ry="15" fill="#1b8fa0"/><text x="400" y="65" fill="#06222a" font-weight="700">R2</text>
+<rect x="545" y="42" width="70" height="36" rx="4" fill="#2a6475"/><text x="580" y="65">Server B</text>
+<g font-family="IBM Plex Mono" font-size="11.5" text-anchor="start">
+<rect x="20" y="100" width="190" height="104" rx="6" fill="#0d2d37"/><text x="30" y="120" fill="#ffd23f">Link 1</text><text x="30" y="140" fill="#7fe0ae">MAC A → MAC R1</text><text x="30" y="160" fill="#3fd0e0">IP 10.1.1.10 →</text><text x="30" y="178" fill="#3fd0e0">   172.16.5.20</text>
+<rect x="225" y="100" width="190" height="104" rx="6" fill="#0d2d37"/><text x="235" y="120" fill="#ffd23f">Link 2</text><text x="235" y="140" fill="#7fe0ae">MAC R1 → MAC R2</text><text x="235" y="160" fill="#3fd0e0">IP 10.1.1.10 →</text><text x="235" y="178" fill="#3fd0e0">   172.16.5.20</text>
+<rect x="430" y="100" width="190" height="104" rx="6" fill="#0d2d37"/><text x="440" y="120" fill="#ffd23f">Link 3</text><text x="440" y="140" fill="#7fe0ae">MAC R2 → MAC B</text><text x="440" y="160" fill="#3fd0e0">IP 10.1.1.10 →</text><text x="440" y="178" fill="#3fd0e0">   172.16.5.20</text>
+</g></g></svg>
+<figcaption>Green: MAC addresses are rewritten by every router, for the next hop only. Blue: IP addresses stay the same from end to end (unless NAT changes them, Unit 4).</figcaption>
+</figure>
+
+<div class="kc" data-a="1"><p>A packet from PC A travels through two routers to Server B. When it arrives at Server B, what is the source MAC address in the frame?</p><ol><li>PC A’s MAC address</li><li>The MAC address of R2’s interface facing Server B</li><li>R1’s MAC address</li><li>Server B’s MAC address</li></ol><p class="why">Each router builds a new frame for the next link. The last router to handle it was R2, so its outgoing interface is the source MAC. The source IP is still PC A’s.</p></div>
+
+<h2>ARP and the default gateway decision</h2>
+<p>When a host has a packet to send, it knows the destination IP but not which MAC to put in the frame. It decides in two steps:</p>
+<ol>
+<li><b>Is the destination on my network?</b> It compares the destination with its own address using the subnet mask (you will do this math properly in the next lesson and in Unit 1).</li>
+<li>If yes, it needs the destination’s own MAC. If no, it needs its <b>default gateway’s</b> MAC, because the router will carry the packet onwards.</li>
+</ol>
+<p>To find a MAC, it uses <b>ARP (Address Resolution Protocol)</b>. It broadcasts “Who has 192.168.1.1? Tell 192.168.1.20.” Every device on the LAN hears it, and only the owner replies with its MAC, by unicast. The answer is stored in the <b>ARP cache</b> for a few minutes so the next packets go straight out. On Windows, <code>arp -a</code> shows the cache; on a Cisco router, <code>show ip arp</code>.</p>
+<div data-demo="gateway"></div>
+<p>IPv6 does not use ARP. It uses <b>Neighbor Discovery</b> messages (part of ICMPv6) for the same job, as you will see in Unit 1.</p>
+
+<div class="tech"><b>On the job:</b> “I can reach everything in my office but nothing outside” almost always means a missing or wrong default gateway on the host, or a gateway router with a problem. Check the gateway setting first, then ping the gateway.</div>
+
+<h2>Unicast, broadcast, multicast</h2>
+<ul>
+<li><b>Unicast</b>: one sender to one receiver. Most traffic.</li>
+<li><b>Broadcast</b>: one sender to every device on the local network. MAC <code>ff:ff:ff:ff:ff:ff</code>, or IPv4 255.255.255.255 or the subnet’s broadcast address. ARP requests and DHCP Discover messages are broadcasts. Routers do <b>not</b> forward broadcasts, which is why a router marks the edge of a <b>broadcast domain</b>.</li>
+<li><b>Multicast</b>: one sender to a group that asked to receive it, such as routing protocol updates (OSPF uses 224.0.0.5) or video streams. IPv6 has no broadcast at all and uses multicast instead.</li>
+</ul>
+
+<h2>Protocols you will meet everywhere</h2>
+<div class="tbl"><table>
+<tr><th>Protocol</th><th>What it does</th><th>Transport / port</th></tr>
+<tr><td>HTTP / HTTPS</td><td>Web pages and APIs (HTTPS adds TLS encryption)</td><td>TCP 80 / 443</td></tr>
+<tr><td>DNS</td><td>Turns names into IP addresses</td><td>UDP 53 (TCP for large replies)</td></tr>
+<tr><td>DHCP</td><td>Hands out IP settings automatically</td><td>UDP 67 server, 68 client</td></tr>
+<tr><td>SSH / Telnet</td><td>Remote command line (encrypted / clear text)</td><td>TCP 22 / 23</td></tr>
+<tr><td>FTP / TFTP</td><td>File transfer (with login / simple, no login)</td><td>TCP 20–21 / UDP 69</td></tr>
+<tr><td>SMTP, POP3, IMAP</td><td>Send email, fetch email</td><td>TCP 25, 110, 143</td></tr>
+<tr><td>SNMP</td><td>Monitoring network devices</td><td>UDP 161, traps 162</td></tr>
+<tr><td>NTP</td><td>Clock synchronization</td><td>UDP 123</td></tr>
+<tr><td>ICMP</td><td>Error and test messages: ping, traceroute</td><td>Directly in IP, no ports</td></tr>
+</table></div>
+<p>You do not need to memorize every port today. They will come back many times, and the practice game drills them.</p>
+
+<div class="kc" data-a="0"><p>Why does a router stop broadcasts?</p><ol><li>Routers do not forward Layer 2 broadcasts between networks, so each router interface is a separate broadcast domain</li><li>Broadcasts are encrypted</li><li>Routers only forward multicast</li><li>Broadcasts use TCP, which routers block</li></ol><p class="why">Broadcasts stay inside their local network. Each router interface (and each VLAN, Unit 2) is its own broadcast domain.</p></div>
+
+<h2>Who writes the rules</h2>
+<p>Protocols are open standards so that equipment from different vendors works together. The <b>IETF</b> writes internet protocols as RFCs (IP, TCP, DNS, OSPF). The <b>IEEE</b> writes LAN standards: 802.3 Ethernet, 802.11 Wi-Fi, 802.1Q VLAN tagging. <b>ISO</b> published the OSI model. <b>IANA</b> assigns IP address blocks and port numbers. When you see “802.something” on the exam, think IEEE and Layers 1 and 2.</p>
+
+<section class="pt"><h3>Packet Tracer lab 0.3: watch the MAC addresses change</h3>
+<p><b>Goal:</b> prove to yourself that IP addresses stay the same and MAC addresses change at every hop.</p>
+<ol>
+<li>Build: PC-A to switch S1 to router R1 G0/0. R1 G0/1 to router R2 G0/1. R2 G0/0 to switch S2 to Server-B. Use straight-through copper, and copper cross-over between the two routers (or let Auto-MDIX handle it).</li>
+<li>Addressing: LAN A 10.1.1.0/24 (R1 G0/0 = .1, PC-A = .10, gateway .1). Link 10.1.12.0/30 (R1 G0/1 = .1, R2 G0/1 = .2). LAN B 172.16.5.0/24 (R2 G0/0 = .1, Server-B = .20, gateway .1).</li>
+<li>Routes, so each router knows the far LAN: on R1 <code>ip route 172.16.5.0 255.255.255.0 10.1.12.2</code>; on R2 <code>ip route 10.1.1.0 255.255.255.0 10.1.12.1</code>. (Static routes are explained in Unit 3.)</li>
+<li>Ping Server-B from PC-A in Realtime until it succeeds.</li>
+<li>Switch to Simulation, filter on ICMP, ping again, and click the envelope on each link. In the PDU window, open “Inbound PDU Details”.</li>
+</ol>
+<p><b>Record for each of the three links:</b> source MAC, destination MAC, source IP, destination IP, TTL.</p>
+<details><summary>Check your answers</summary>
+<p>Source and destination IP are 10.1.1.10 and 172.16.5.20 on every link. The MAC pair changes each time: PC-A to R1 G0/0, then R1 G0/1 to R2 G0/1, then R2 G0/0 to Server-B. The TTL drops by one at each router (128, 127, 126 from a Windows-style PC), which is how loops are prevented: a packet whose TTL reaches zero is dropped.</p></details>
+</section>
+
+<div class="kc" data-a="3"><p>PC1 (192.168.1.20/24, gateway 192.168.1.1) sends a packet to 8.8.8.8 and has an empty ARP cache. What does it ARP for?</p><ol><li>8.8.8.8</li><li>The DNS server</li><li>255.255.255.255</li><li>192.168.1.1, its default gateway</li></ol><p class="why">8.8.8.8 is not on PC1’s network, so the frame must go to the gateway. PC1 needs the gateway’s MAC, not the remote host’s.</p></div>
+
+<div class="key"><b>Key takeaways.</b> Layers split the work: L1 bits, L2 frames and MACs on one link, L3 packets and IPs end to end, L4 segments and ports, L7 applications. Encapsulation adds a header per layer. Routers rewrite MAC addresses at every hop but leave IP addresses alone. Hosts send off-subnet traffic to the default gateway and use ARP to learn MACs. Routers do not forward broadcasts.</div>
