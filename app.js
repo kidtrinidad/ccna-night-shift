@@ -21,12 +21,41 @@ const V=document.getElementById('view');
 const unitDone=u=>!u.soon&&(u.lessons.every(l=>P.done[l[0]])||(u.test&&P.test[u.test]>=80));
 const nextLesson=()=>{for(const u of UNITS){if(u.soon)continue;if(u.test&&P.test[u.test]>=80)continue;for(const l of u.lessons)if(!P.done[l[0]])return l[0]}return null};
 
+const DISTRICT={u0:'Orientation',u1:'Wiring the Office',u2:'Switch Alley',u3:'Router Bridge',u4:'Security Gate',u5:'Cloud Tower'};
+function cityMap(){
+  const pts=[[110,300],[290,270],[470,215],[650,255],[830,200],[1000,250]];
+  const cur=UNITS.find(u=>!u.soon&&!unitDone(u));
+  let stops='';UNITS.forEach((u,i)=>{const [x,y]=pts[i];const done=!u.soon&&unitDone(u),here=u===cur;
+    const fill=u.soon?'#8a7fc4':done?'#5ee6a8':'#ffd84d';const lbl=u.soon?'🔒':done?'✓':i;
+    stops+=`<a href="${u.soon?'#home':'#'+u.id}" aria-label="${esc(u.title)}"><circle cx="${x}" cy="${y}" r="${here?38:32}" fill="${fill}" stroke="#2b2140" stroke-width="4"/><text x="${x}" y="${y+9}" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="${u.soon?20:26}" fill="#2b2140">${lbl}</text><text x="${x}" y="${y+(here?66:58)}" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="16" fill="#fff">${i} · ${DISTRICT[u.id]}</text></a>`;
+    if(here)stops+=`<g transform="translate(${x},${y-62})"><circle cy="-14" r="16" fill="#f2c29b" stroke="#2b2140" stroke-width="3"/><path d="M-16 -18 Q0 -42 16 -18 Q6 -26 -16 -18Z" fill="#2b2140"/><rect x="-13" y="2" width="26" height="22" rx="8" fill="#ff7a3d" stroke="#2b2140" stroke-width="3"/></g>`});
+  const path='M'+pts.map(p=>p.join(' ')).join(' L');
+  return `<div class="map"><svg viewBox="0 0 1100 400" role="img" aria-label="Course map"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2a6b"/><stop offset=".65" stop-color="#7a4fa3"/><stop offset="1" stop-color="#ff9d6c"/></linearGradient></defs>
+  <rect width="1100" height="400" fill="url(#sky)"/><circle cx="980" cy="70" r="36" fill="#fff3c4"/><g fill="#fff" opacity=".8"><circle cx="80" cy="50" r="2"/><circle cx="260" cy="30" r="1.5"/><circle cx="460" cy="70" r="2"/><circle cx="760" cy="40" r="2"/></g>
+  <g fill="#3c2f6e"><rect x="0" y="170" width="90" height="230"/><rect x="200" y="140" width="70" height="260"/><rect x="560" y="120" width="60" height="280"/><rect x="900" y="150" width="90" height="250"/><rect x="1010" y="110" width="90" height="290"/></g>
+  <g fill="#ffd84d" opacity=".7"><rect x="20" y="190" width="10" height="13"/><rect x="50" y="230" width="10" height="13"/><rect x="220" y="170" width="10" height="13"/><rect x="580" y="150" width="10" height="13"/><rect x="930" y="180" width="10" height="13"/><rect x="1040" y="140" width="10" height="13"/></g>
+  <path d="M0 330 Q275 290 550 330 T1100 320 L1100 400 L0 400Z" fill="#253055"/>
+  <path d="${path}" fill="none" stroke="#ffd84d" stroke-width="8" stroke-dasharray="2 16" stroke-linecap="round"/>${stops}</svg></div>`;
+}
+const MIRA=`<svg viewBox="0 0 80 100" aria-hidden="true"><rect x="12" y="56" width="56" height="44" rx="20" fill="#3fb6a8" stroke="#2b2140" stroke-width="3"/><circle cx="40" cy="36" r="24" fill="#a86b47" stroke="#2b2140" stroke-width="3"/><path d="M15 34 Q18 6 40 8 Q62 6 65 34 Q58 18 40 18 Q24 18 15 34Z" fill="#2b2140"/><circle cx="32" cy="38" r="3" fill="#2b2140"/><circle cx="48" cy="38" r="3" fill="#2b2140"/><path d="M33 47 Q40 53 47 47" stroke="#2b2140" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="26" y="70" width="28" height="9" rx="2" fill="#ffd84d" stroke="#2b2140" stroke-width="2"/></svg>`;
+const MSAY={
+ 'u0-1':"Welcome to the team. Before you touch a single cable, let's walk the building so you know what every box in the closet actually does.",
+ 'u0-2':"Time to meet the gear. I'll hand you a console cable and a brand-new switch. By the end of this shift it'll be configured, secured and saved.",
+ 'u0-3':"Users don't say 'my frame failed.' They say 'the internet is broken.' Learn how data really moves and you'll know where to look.",
+ 'u0-4':"Every ticket eventually comes down to an address. Let's get binary and masks so comfortable you can do them on a napkin.",
+ 'u1-1':"Half the 'network problems' I've fixed were a bad cable or a mismatched port. Let's start where the bits physically travel.",
+ 'u1-2':"The new office needs its own subnets and I need you to plan them. Here's the trick I use on the job, no calculator needed.",
+ 'u1-3':"IPv6 looks scary for about ten minutes. After that you'll wonder why we ever ran out of IPv4.",
+ 'u1-4':"When an app is slow, someone will blame the network. TCP and UDP are how you prove it, or don't.",
+ 'u1-5':"Zoom out with me. Same building blocks, different shapes: offices, campuses, data centers and the cloud."};
 function home(){
   const nx=nextLesson();const tot=Object.keys(LESSON).length,dn=Object.keys(LESSON).filter(k=>P.done[k]).length;
-  V.innerHTML=`<section class="hero"><h1>Learn the network, then pass the exam</h1>
-  <p>A course for CCNA 200-301 v2.0. Each lesson teaches the why behind the commands, with diagrams you can play with, a Cisco command line you can type into on your phone, and a Packet Tracer lab for your PC. Finish a unit to unlock its practice shift in the game.</p>
-  <div class="row" style="margin-top:16px">${nx?`<a class="btn y" href="#l-${nx}">${dn?'Continue':'Start'}: ${esc(LESSON[nx].t)}</a>`:''}<a class="btn g" href="game.html">Exam practice game</a></div>
-  <div class="pbar"><i style="width:${100*dn/tot}%"></i></div><p class="sub">${dn} of ${tot} lessons done so far. Progress is saved on this device.</p></section>`+
+  V.innerHTML=`<section class="hero"><span class="tag">NIGHT SHIFT · CCNA 200-301 v2.0</span><h1 style="margin-top:8px">Your first week on the network team</h1>
+  <p>Mira, the senior tech, walks you through each district of the city: real lessons, diagrams you can play with, and a Cisco console you can type into, even offline. Clear a district's lessons to unlock its shift in the practice game.</p>
+  ${cityMap()}
+  <div class="row" style="margin-top:14px">${nx?`<a class="btn" href="#l-${nx}">${dn?'Clock in':'Start'}: ${esc(LESSON[nx].t)} ▶</a>`:''}<a class="btn g" href="game.html">Practice game</a></div>
+  <div class="stats"><span>⚡ ${dn} of ${tot} lessons</span><span>🏙 ${UNITS.filter(u=>!u.soon&&unitDone(u)).length} districts cleared</span><span>📶 Works offline after first visit</span></div>
+  <div class="pbar"><i style="width:${100*dn/tot}%"></i></div></section>`+
   UNITS.map(u=>{
     if(u.soon)return `<section class="unit soon"><h2>${esc(u.title)}</h2><p class="meta">${esc(u.sub)}</p><p class="sub" style="margin:8px 0 0">Coming next.</p></section>`;
     const d=unitDone(u);
@@ -44,7 +73,7 @@ async function lesson(id){
   try{const r=await fetch(`lessons/${id}.html`,{cache:'no-cache'});if(!r.ok)throw 0;html=await r.text()}
   catch(e){V.innerHTML='<p style="padding:40px 0">This lesson could not load. Check your connection and try again.</p>';return}
   const u=L.u,nxt=u.lessons[L.i+1];
-  V.innerHTML=`<p class="crumb"><a href="#home">Units</a> · ${esc(u.title)} · Lesson ${L.i+1} of ${u.lessons.length} · about ${L.m} minutes</p><article class="lesson">${html}</article>
+  V.innerHTML=`<p class="crumb"><a href="#home">Map</a> · ${esc(u.title)} · Lesson ${L.i+1} of ${u.lessons.length} · about ${L.m} minutes</p><div class="mentor">${MIRA}<div class="bub"><b>Mira</b><br>${esc(MSAY[id]||'Grab a coffee. Here we go.')}</div></div><article class="lesson">${html}</article>
   <div class="done-bar"><p style="margin-top:0"><b>${P.done[id]?'You finished this lesson.':'Finish the knowledge checks above to complete this lesson.'}</b> <span class="sub kcs"></span></p>
   <div class="row"><button class="btn" id="mk" ${P.done[id]?'':'disabled'}>${P.done[id]?'Completed ✓':'Mark lesson complete'}</button>
   ${nxt?`<a class="btn g" href="#l-${nxt[0]}">Next: ${esc(nxt[1])}</a>`:`<a class="btn g" href="#home">Back to units</a>`}</div></div>`;

@@ -106,3 +106,54 @@ summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:
 .quiz .kc{margin:14px 0}
 .score{font:700 44px "Chakra Petch",sans-serif}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== Night Shift storybook theme (v2) ===== */
+:root{color-scheme:light;--bg:#f7ecd6;--card:#fffaf0;--deep:#2b2140;--panel:#fffaf0;--line:#2b2140;--ink:#2b2140;--dim:#6a5d80;--aq:#1f9e8f;--mg:#e2445c;--yl:#ffd84d;--or:#ff7a3d;--ok:#1f9e8f}
+body{font-family:Nunito,system-ui,sans-serif;background:var(--bg)}
+h1,h2,h3,.brand,.btn,.score,.demo h4{font-family:Fredoka,Nunito,sans-serif!important;font-weight:700}
+code,pre,.mono,.term .out,.term input,.term .in span,.term .k,.cell b,.bits button,.layer,.ls i{font-family:"JetBrains Mono",monospace!important}
+a{color:#7a3fd0}
+.bar{background:var(--deep);border-bottom:0}
+.brand{color:#fff}.brand::before{content:"☾ ";color:var(--yl)}
+.nav a{color:#d9cfee}.nav a:hover{color:#fff}
+.btn{background:var(--or);color:#fff;border:3px solid var(--line);border-radius:14px;box-shadow:3px 3px 0 var(--line)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
+.btn.y{background:var(--yl);color:var(--ink)}
+.btn.g{background:var(--card);color:var(--ink);border:3px solid var(--line)}
+.unit,.kc,.done-bar{background:var(--card);border:3px solid var(--line);border-radius:18px;box-shadow:5px 5px 0 var(--line)}
+.ls a{background:#f3e6cc;color:var(--ink);border:2px solid transparent}
+.ls a:hover{background:#ffe9b8;border-color:var(--line)}
+.ls i{border-color:var(--line)}
+.ls i.d{background:#5ee6a8;border-color:var(--line);color:var(--ink)}
+.pbar{background:#e8dcc2;border:2px solid var(--line);height:12px;border-radius:8px}.pbar i{background:#5ee6a8}
+code{background:#efe1c4;color:#3a2b5a}
+.lesson .lead{color:#3d3155}
+.lesson th,.lesson td{border-bottom:2px solid #e3d4b6}
+.key{background:#fff3c4;border:3px solid var(--line);border-left-width:8px;border-left-color:#e0b000;border-radius:12px}
+.key b:first-child{color:#8a6a00}
+.tech{background:#dff6f0;border:3px solid var(--line);border-left-width:8px;border-left-color:var(--aq);border-radius:12px}
+.tech b:first-child{color:#137a6e}
+.pt{background:#e4f1ff;border:3px solid var(--line);border-radius:16px}.pt h3{color:#2459a6}
+.kc button.op{background:#f3e6cc;border:2px solid var(--line)}
+.kc button.ok{background:#5ee6a8;border-color:var(--line)}
+.kc button.bad{background:#ffc2cb;border-color:var(--mg)}
+.kc .why{color:#3d3155}.kc .lab{color:#7a3fd0}
+/* dark "screens": figures, demos and the console keep their original colors */
+.fig,.demo,.term{--ink:#e9f7f8;--dim:#9cc3c9;--line:#1d4f5d;--panel:#113642;--aq:#3fd0e0;--yl:#ffd23f;color:var(--ink);background:#0f1730;border:3px solid #2b2140!important;border-radius:16px;box-shadow:5px 5px 0 #2b2140}
+.fig a,.demo a{color:#7fe8f4}
+.demo code,.fig code{background:#1c2547;color:#e9f7f8}
+.term .th{background:#1a2248}
+/* mentor */
+.mentor{display:flex;gap:14px;align-items:flex-end;margin:18px 0 6px}
+.mentor svg{flex:none;width:78px;height:96px}
+.mentor .bub{position:relative;background:#fff;border:3px solid var(--line);border-radius:18px;padding:12px 16px;box-shadow:4px 4px 0 var(--line);font-size:16px;line-height:1.5}
+.mentor .bub b{font-family:Fredoka,sans-serif;color:var(--or)}
+.mentor .bub::before{content:"";position:absolute;left:-14px;bottom:16px;border:8px solid transparent;border-right:8px solid var(--line)}
+/* map */
+.map{margin:20px 0 6px;border:3px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:5px 5px 0 var(--line);background:#2b2a6b}
+.map svg{display:block;width:100%;height:auto}
+.map a{cursor:pointer}
+.stats{display:inline-flex;gap:14px;flex-wrap:wrap;background:var(--card);border:3px solid var(--line);border-radius:14px;padding:6px 14px;font:700 15px Fredoka,sans-serif;box-shadow:3px 3px 0 var(--line);margin-top:12px}
+.unit.soon{opacity:.75;background:#ece0c7}
+.tag{display:inline-block;background:var(--deep);color:var(--yl);font:700 12px Fredoka,sans-serif;letter-spacing:.04em;padding:3px 10px;border-radius:20px}
+@media(min-width:900px){.wrap{max-width:1040px}.term .out{height:380px}}
